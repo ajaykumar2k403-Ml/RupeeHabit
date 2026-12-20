@@ -82,11 +82,6 @@
           <i data-lucide="landmark" class="w-4 h-4"></i>
         </button>
 
-        <!-- Daily Limit Settings -->
-        <button id="openSettingsBtn" title="Daily Limit Settings" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition border border-slate-200/70 dark:border-slate-700/70">
-          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-        </button>
-
         <!-- Theme Toggle -->
         <button id="themeToggleBtn" title="Toggle Theme" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition border border-slate-200/70 dark:border-slate-700/70">
           <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
@@ -132,7 +127,7 @@
           </span>
         </div>
         <div id="metricMonthExpense" class="text-lg sm:text-2xl font-extrabold tracking-tight text-rose-600 dark:text-rose-400">₹0</div>
-        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Limit: <span id="metricDailyLimitLabel" class="font-semibold text-slate-600 dark:text-slate-300">₹500</span>/day</p>
+        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">This month</p>
       </div>
 
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft">
@@ -155,7 +150,7 @@
           <span id="metricStreak" class="text-lg sm:text-2xl font-extrabold tracking-tight">0</span>
           <span class="text-[11px] sm:text-sm font-medium text-emerald-100">days</span>
         </div>
-        <p class="text-[10px] sm:text-[11px] text-emerald-100 mt-0.5">Under daily limit</p>
+        <p class="text-[10px] sm:text-[11px] text-emerald-100 mt-0.5">Daily logging streak</p>
       </div>
     </section>
 
@@ -166,16 +161,14 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-sm sm:text-base font-bold tracking-tight flex items-center gap-2">
-              Daily Spending Heatmap
+              Daily Activity Heatmap
               <span id="activeDayBadge" class="hidden text-[10px] font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 px-2 py-0.5 rounded-full"></span>
             </h2>
-            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tap any date to add an expense, income, or transfer directly.</p>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tap any date (up to Dec 31, 2027) to log an entry directly.</p>
           </div>
           <div class="flex items-center gap-2.5 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>Under</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span>Close</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>Over</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-800"></span>Future</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Logged</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-800"></span>No Entry</span>
           </div>
         </div>
 
@@ -392,7 +385,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Date</label>
-            <input id="txDate" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm" />
+            <input id="txDate" type="date" max="2027-12-31" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm" />
           </div>
         </div>
 
@@ -418,9 +411,17 @@
         </div>
 
         <!-- Category -->
-        <div id="txCategoryGroup">
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Category</label>
-          <select id="txCategory" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm font-medium"></select>
+        <div id="txCategoryGroup" class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Category</label>
+            <span id="txCategorySelectedLabel" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 truncate max-w-[190px]"></span>
+          </div>
+          <input type="hidden" id="txCategory" required />
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="txCategorySearch" type="text" placeholder="Filter categories..." autocomplete="off" class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-xs font-medium" />
+          </div>
+          <div id="txCategoryButtons" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pr-1 pt-0.5"></div>
         </div>
 
         <!-- Note -->
@@ -460,7 +461,7 @@
     </div>
   </div>
 
-  <!-- 4. RESET ALL DATA MODAL -->
+  <!-- 3. RESET ALL DATA MODAL -->
   <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-sm border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
       <div class="w-11 h-11 rounded-2xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
@@ -495,35 +496,45 @@
 
     const INCOME_CATEGORIES = [
       'Salary',
-      'Freelance',
+      'Freelancing',
       'Affiliate Income',
-      'Promotion Income',
-      'Sponsorship',
-      'Cashback & Rewards',
       'Business Income',
+      'Sponsorships',
+      'Cashback & Rewards',
       'Refunds',
       'Interest Income',
-      'Gift / Deepika',
-      'Grants from Parents / Relatives',
+      'Gifts / Grants',
+      'Deepuuu',
+      'Loans',
     ];
 
     const EXPENSE_CATEGORIES = [
-      'Food Outing / Entertainment',
-      'Food Daily Essentials',
-      'Personal & Lifestyle',
+      'Household Groceries',
+      'My Diet',
+      'Junk / Outside Food',
+      'Personal Care',
+      'Entertainment',
+      'Shopping',
+      'Travel & Trips',
       'College Fees / Sem Fees',
-      'Courses & Certifications',
+      'Books & Stationery',
+      'Courses / Certifications',
+      'Exam Fees',
       'Fuel',
-      'Transport',
       'Public Transport',
       'Vehicle Maintenance',
-      'Subscription / Mobile Recharge',
-      'Supplements',
+      'Mobile Recharge',
+      'Subscriptions',
+      'Fitness',
+      'Health Supplements',
+      'Medical Expenses',
       'Business Investment',
       'EMI & Loans',
       'Bank Charges',
       'Insurance',
+      'Investments',
       'Donations',
+      'Miscellaneous',
     ];
 
     const PALETTE = ['#4f46e5', '#06b6d4', '#10b981', '#f59e0b', '#f97316', '#ec4899', '#8b5cf6', '#ef4444', '#14b8a6', '#6366f1'];
@@ -635,15 +646,19 @@
     };
 
     const computeStreak = () => {
-      const dailyExp = {};
-      state.data.transactions.forEach(tx => {
-        if (tx.type === 'expense') dailyExp[tx.date] = (dailyExp[tx.date] || 0) + Number(tx.amount);
-      });
+      const loggedDates = new Set(state.data.transactions.map(tx => tx.date));
       let streak = 0;
       const cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const tStr = todayStr();
+
+      // If nothing logged today yet, keep streak alive by checking from yesterday
+      if (!loggedDates.has(tStr)) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
       for (let i = 0; i < 365; i++) {
         const dStr = toDateStr(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
-        if ((dailyExp[dStr] || 0) <= state.data.dailyLimit) streak++;
+        if (loggedDates.has(dStr)) streak++;
         else break;
         cursor.setDate(cursor.getDate() - 1);
       }
@@ -657,6 +672,12 @@
       const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       document.getElementById('currentMonthLabel').textContent = `${monthNames[state.viewMonth]} ${state.viewYear}`;
 
+      const nextBtn = document.getElementById('nextMonthBtn');
+      const isAtMaxMonth = state.viewYear === 2027 && state.viewMonth === 11;
+      nextBtn.disabled = isAtMaxMonth;
+      nextBtn.classList.toggle('opacity-30', isAtMaxMonth);
+      nextBtn.classList.toggle('cursor-not-allowed', isAtMaxMonth);
+
       const balances = computeAccountBalances();
       const totalNetWorth = Object.values(balances).reduce((a, b) => a + b, 0);
       document.getElementById('compactNetWorthBadge').textContent = `Total: ${formatINR(totalNetWorth)}`;
@@ -668,7 +689,6 @@
 
       document.getElementById('metricMonthIncome').textContent = formatINR(monthIncome);
       document.getElementById('metricMonthExpense').textContent = formatINR(monthExpense);
-      document.getElementById('metricDailyLimitLabel').textContent = formatINR(state.data.dailyLimit);
 
       const netEl = document.getElementById('metricNetFlow');
       netEl.textContent = (netFlow > 0 ? '+' : '') + formatINR(netFlow);
@@ -690,49 +710,48 @@
       grid.innerHTML = '';
 
       const dailyTotals = {};
+      const loggedDays = new Set();
       monthTxs.forEach(tx => {
+        loggedDays.add(tx.date);
         if (tx.type === 'expense') dailyTotals[tx.date] = (dailyTotals[tx.date] || 0) + Number(tx.amount);
       });
 
       const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
       const firstDay = new Date(state.viewYear, state.viewMonth, 1).getDay();
-      const limit = state.data.dailyLimit;
       const tStr = todayStr();
+      const maxDateStr = '2027-12-31';
 
       for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
 
       for (let d = 1; d <= daysInMonth; d++) {
         const dStr = toDateStr(state.viewYear, state.viewMonth, d);
         const spent = dailyTotals[dStr] || 0;
-        const isFuture = dStr > tStr;
+        const hasEntry = loggedDays.has(dStr);
+        const isPastMax = dStr > maxDateStr;
         const isSelected = state.selectedDate === dStr;
 
         let colorCls = '';
-        if (isFuture) {
-          colorCls = 'bg-slate-100 dark:bg-slate-800/60 text-slate-400 dark:text-slate-600 cursor-default';
-        } else if (spent === 0) {
-          colorCls = 'bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40';
-        } else if (spent <= limit * 0.8) {
-          colorCls = 'bg-emerald-400 dark:bg-emerald-500 text-white shadow-sm';
-        } else if (spent <= limit) {
-          colorCls = 'bg-amber-400 dark:bg-amber-500 text-slate-900 shadow-sm';
+        if (isPastMax) {
+          colorCls = 'bg-slate-100 dark:bg-slate-800/40 text-slate-300 dark:text-slate-700 cursor-default';
+        } else if (hasEntry) {
+          colorCls = 'bg-emerald-500 dark:bg-emerald-600 text-white shadow-sm';
         } else {
-          colorCls = 'bg-rose-500 text-white shadow-sm';
+          colorCls = 'bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-400 border border-slate-200/70 dark:border-slate-700/50';
         }
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.disabled = isFuture;
+        btn.disabled = isPastMax;
         btn.className = `heatmap-cell relative aspect-square rounded-xl flex flex-col items-center justify-center p-0.5 sm:p-1 select-none ${colorCls} ${isSelected ? 'selected' : ''}`;
-        btn.title = isFuture ? `${dStr}` : `Tap to log for ${dStr} (${formatINR(spent)} spent)`;
+        btn.title = isPastMax ? `${dStr}` : `Tap to log for ${dStr}${spent > 0 ? ` (${formatINR(spent)} spent)` : ''}`;
         btn.innerHTML = `
           <span class="text-[11px] sm:text-xs font-bold leading-none">${d}</span>
-          ${!isFuture && spent > 0 ? `<span class="text-[8px] sm:text-[9px] font-semibold opacity-95 mt-0.5 leading-none">₹${Math.round(spent)}</span>` : ''}
+          ${spent > 0 ? `<span class="text-[8px] sm:text-[9px] font-semibold opacity-95 mt-0.5 leading-none">₹${Math.round(spent)}</span>` : ''}
           ${dStr === tStr ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-white"></span>` : ''}
         `;
 
         // Directly open the Expense / Income / Transfer input modal for this date
-        if (!isFuture) {
+        if (!isPastMax) {
           btn.addEventListener('click', () => {
             state.selectedDate = dStr;
             render();
@@ -898,6 +917,7 @@
       const trGroup = document.getElementById('txTransferAccountsGroup');
       const catGroup = document.getElementById('txCategoryGroup');
       const catSel = document.getElementById('txCategory');
+      const catSearch = document.getElementById('txCategorySearch');
       const trErr = document.getElementById('txTransferError');
 
       const inactive = 'py-2 rounded-lg text-xs font-bold transition text-slate-500 dark:text-slate-400';
@@ -905,6 +925,7 @@
       incBtn.className = inactive;
       trBtn.className = inactive;
       trErr.classList.add('hidden');
+      if (catSearch) catSearch.value = '';
 
       if (type === 'expense') {
         expBtn.className = 'py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-sm';
@@ -912,14 +933,16 @@
         catGroup.classList.remove('hidden');
         trGroup.classList.add('hidden');
         catSel.required = true;
-        catSel.innerHTML = EXPENSE_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+        catSel.value = EXPENSE_CATEGORIES[0];
+        renderTxCategoryButtons('');
       } else if (type === 'income') {
         incBtn.className = 'py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm';
         accGroup.classList.remove('hidden');
         catGroup.classList.remove('hidden');
         trGroup.classList.add('hidden');
         catSel.required = true;
-        catSel.innerHTML = INCOME_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+        catSel.value = INCOME_CATEGORIES[0];
+        renderTxCategoryButtons('');
       } else {
         trBtn.className = 'py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm';
         accGroup.classList.add('hidden');
@@ -927,6 +950,42 @@
         trGroup.classList.remove('hidden');
         catSel.required = false;
       }
+    };
+
+    const renderTxCategoryButtons = (query = '') => {
+      const catSel = document.getElementById('txCategory');
+      const selectedLabel = document.getElementById('txCategorySelectedLabel');
+      const container = document.getElementById('txCategoryButtons');
+      const list = state.txModalType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      const q = query.trim().toLowerCase();
+      const filtered = q ? list.filter(c => c.toLowerCase().includes(q)) : list;
+
+      if (selectedLabel) selectedLabel.textContent = catSel.value || 'None selected';
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="w-full py-3 text-xs text-slate-400 text-center">No matching category</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const isSelected = c === catSel.value;
+        const activeCls = state.txModalType === 'income'
+          ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+          : 'bg-indigo-600 text-white border-indigo-600 shadow-sm';
+        const idleCls = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700';
+        return `
+          <button type="button" data-cat="${c.replace(/"/g, '&quot;')}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition active:scale-95 ${
+            isSelected ? activeCls : idleCls
+          }">${c}</button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          catSel.value = btn.getAttribute('data-cat');
+          renderTxCategoryButtons(document.getElementById('txCategorySearch').value);
+        });
+      });
     };
 
     const openBalancesModal = () => {
@@ -982,6 +1041,7 @@
       render();
     });
     document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      if (state.viewYear === 2027 && state.viewMonth === 11) return;
       state.viewMonth++;
       if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
       state.selectedDate = null;
@@ -1046,6 +1106,11 @@
     document.getElementById('typeIncomeTab').addEventListener('click', () => setTxModalType('income'));
     document.getElementById('typeTransferTab').addEventListener('click', () => setTxModalType('transfer'));
 
+    const txCatSearchEl = document.getElementById('txCategorySearch');
+    txCatSearchEl.addEventListener('input', (e) => {
+      renderTxCategoryButtons(e.target.value);
+    });
+
     document.getElementById('txForm').addEventListener('submit', (e) => {
       e.preventDefault();
       if (state.txModalType === 'transfer') {
@@ -1088,22 +1153,6 @@
       toggleModal('txModal', false);
       render();
       showToast(`${tx.type === 'income' ? 'Income' : 'Expense'} saved!`);
-    });
-
-    // Daily Limit Settings
-    document.getElementById('openSettingsBtn').addEventListener('click', () => {
-      document.getElementById('settingDailyLimit').value = state.data.dailyLimit;
-      toggleModal('settingsModal', true);
-    });
-    document.getElementById('closeSettingsModalBtn').addEventListener('click', () => toggleModal('settingsModal', false));
-    document.getElementById('cancelSettingsBtn').addEventListener('click', () => toggleModal('settingsModal', false));
-    document.getElementById('settingsForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      state.data.dailyLimit = parseFloat(document.getElementById('settingDailyLimit').value) || 500;
-      saveData();
-      toggleModal('settingsModal', false);
-      render();
-      showToast('Daily limit updated');
     });
 
     // Reset Modal
