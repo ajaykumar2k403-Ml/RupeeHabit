@@ -2,8 +2,8 @@
 <html lang="en" class="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RupeeHabit — Personal Finance & Habit Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aj Wallet — Personal Finance & Habit Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,6 +35,9 @@
       transform: translateY(-2px) scale(1.04);
       z-index: 10;
     }
+    .heatmap-cell:active:not(:disabled) {
+      transform: scale(0.95);
+    }
     .heatmap-cell.selected {
       box-shadow: 0 0 0 2.5px #4f46e5;
     }
@@ -43,39 +46,39 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen pb-24 sm:pb-6">
 
   <!-- Toast Notification Container -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-24 sm:bottom-5 right-4 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
       <!-- Brand -->
-      <div class="flex items-center gap-2.5 sm:gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-sm font-bold text-lg shrink-0">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-sm font-bold text-base sm:text-lg shrink-0">
           ₹
         </div>
-        <div class="leading-tight">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight">RupeeHabit</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:block">Income, Expense & Account Tracker</p>
+        <div class="leading-tight min-w-0">
+          <h1 class="text-sm sm:text-lg font-extrabold tracking-tight truncate">Aj Wallet</h1>
+          <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:block">Income, Expense & Habit Tracker</p>
         </div>
       </div>
 
       <!-- Month Selector & Actions -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5">
-        <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 border border-slate-200/70 dark:border-slate-700/70">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-0.5 sm:p-1 border border-slate-200/70 dark:border-slate-700/70">
           <button id="prevMonthBtn" title="Previous Month" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="chevron-left" class="w-4 h-4"></i>
           </button>
-          <span id="currentMonthLabel" class="px-1.5 sm:px-3 text-[11px] sm:text-sm font-semibold min-w-[92px] sm:min-w-[125px] text-center">December 2026</span>
+          <span id="currentMonthLabel" class="px-1.5 sm:px-3 text-[11px] sm:text-sm font-semibold min-w-[84px] sm:min-w-[125px] text-center">Dec 2026</span>
           <button id="nextMonthBtn" title="Next Month" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="chevron-right" class="w-4 h-4"></i>
           </button>
         </div>
 
-        <!-- Edit Initial Balances -->
-        <button id="openBalanceBtn" title="Edit Initial Balances" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition border border-slate-200/70 dark:border-slate-700/70">
+        <!-- Edit Balances / View Accounts -->
+        <button id="openBalanceBtn" title="Accounts & Opening Balances" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition border border-slate-200/70 dark:border-slate-700/70">
           <i data-lucide="landmark" class="w-4 h-4"></i>
         </button>
 
@@ -90,109 +93,85 @@
           <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
         </button>
 
-        <!-- Transfer Button -->
+        <!-- Desktop Transfer Button -->
         <button id="headerTransferBtn" title="Transfer Between Accounts" class="hidden sm:flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200/70 dark:border-slate-700/70 transition">
           <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
           <span>Transfer</span>
         </button>
 
-        <!-- Primary Add Transaction Button -->
-        <button id="openAddModalBtn" class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition">
+        <!-- Desktop Primary Add Button -->
+        <button id="openAddModalBtn" class="hidden sm:flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Add Transaction</span>
+          <span>Add Entry</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
 
-    <!-- 1. LIVE ACCOUNT BALANCES BAR -->
-    <section class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-          <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
-          Account Balances (Live)
-        </h2>
-        <div class="flex items-center gap-2">
-          <button id="openTransferBtn" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
-            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
-            Transfer
-          </button>
-          <span class="text-slate-300 dark:text-slate-700">|</span>
-          <button id="editBalancesLink" class="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline">
-            Edit Initial Balances
-          </button>
+    <!-- 1. MONTHLY SUMMARY & HABIT STREAK -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Income</span>
+          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <i data-lucide="trending-up" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+          </span>
         </div>
+        <div id="metricMonthIncome" class="text-lg sm:text-2xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">₹0</div>
+        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">This month</p>
       </div>
 
-      <div id="accountsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <!-- Populated by JS -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Expense</span>
+          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+            <i data-lucide="trending-down" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+          </span>
+        </div>
+        <div id="metricMonthExpense" class="text-lg sm:text-2xl font-extrabold tracking-tight text-rose-600 dark:text-rose-400">₹0</div>
+        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Limit: <span id="metricDailyLimitLabel" class="font-semibold text-slate-600 dark:text-slate-300">₹500</span>/day</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Net Flow</span>
+          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <i data-lucide="scale" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+          </span>
+        </div>
+        <div id="metricNetFlow" class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">₹0</div>
+        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Income − Expense</p>
+      </div>
+
+      <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-3.5 sm:p-5 text-white shadow-soft">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-100">Habit Streak</span>
+          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/20 flex items-center justify-center text-sm sm:text-base">🔥</span>
+        </div>
+        <div class="flex items-baseline gap-1">
+          <span id="metricStreak" class="text-lg sm:text-2xl font-extrabold tracking-tight">0</span>
+          <span class="text-[11px] sm:text-sm font-medium text-emerald-100">days</span>
+        </div>
+        <p class="text-[10px] sm:text-[11px] text-emerald-100 mt-0.5">Under daily limit</p>
       </div>
     </section>
 
-    <!-- 2. MONTHLY SUMMARY & HABIT STREAK -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft">
-        <div class="flex items-center justify-between mb-2.5">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Month Income</span>
-          <span class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-            <i data-lucide="trending-up" class="w-4 h-4"></i>
-          </span>
-        </div>
-        <div id="metricMonthIncome" class="text-xl sm:text-2xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">₹0</div>
-        <p class="text-[11px] text-slate-400 mt-1">All accounts combined</p>
-      </div>
-
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft">
-        <div class="flex items-center justify-between mb-2.5">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Month Expense</span>
-          <span class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-            <i data-lucide="trending-down" class="w-4 h-4"></i>
-          </span>
-        </div>
-        <div id="metricMonthExpense" class="text-xl sm:text-2xl font-extrabold tracking-tight text-rose-600 dark:text-rose-400">₹0</div>
-        <p class="text-[11px] text-slate-400 mt-1">Daily limit: <span id="metricDailyLimitLabel" class="font-semibold text-slate-600 dark:text-slate-300">₹500</span></p>
-      </div>
-
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft">
-        <div class="flex items-center justify-between mb-2.5">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Net Cash Flow</span>
-          <span class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-            <i data-lucide="scale" class="w-4 h-4"></i>
-          </span>
-        </div>
-        <div id="metricNetFlow" class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">₹0</div>
-        <p id="metricNetFlowSub" class="text-[11px] text-slate-400 mt-1">Income minus Expense</p>
-      </div>
-
-      <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-4 sm:p-5 text-white shadow-soft">
-        <div class="flex items-center justify-between mb-2.5">
-          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Habit Streak</span>
-          <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-base">🔥</span>
-        </div>
-        <div class="flex items-baseline gap-1.5">
-          <span id="metricStreak" class="text-xl sm:text-2xl font-extrabold tracking-tight">0</span>
-          <span class="text-xs sm:text-sm font-medium text-emerald-100">days</span>
-        </div>
-        <p class="text-[11px] text-emerald-100 mt-1">Consecutive days under limit</p>
-      </div>
-    </section>
-
-    <!-- 3. HEATMAP & CATEGORY BREAKDOWN -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- 2. HEATMAP & CATEGORY BREAKDOWN -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
       <!-- Heatmap Calendar -->
-      <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-soft flex flex-col">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-soft flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-base font-bold tracking-tight flex items-center gap-2">
+            <h2 class="text-sm sm:text-base font-bold tracking-tight flex items-center gap-2">
               Daily Spending Heatmap
-              <span id="activeDayBadge" class="hidden text-[11px] font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 px-2 py-0.5 rounded-full"></span>
+              <span id="activeDayBadge" class="hidden text-[10px] font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 px-2 py-0.5 rounded-full"></span>
             </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tap any day to view or log transactions for that date.</p>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tap any date to add an expense, income, or transfer directly.</p>
           </div>
-          <div class="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+          <div class="flex items-center gap-2.5 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium">
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>Under</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span>Close</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>Over</span>
@@ -200,18 +179,18 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-7 gap-2 mb-2 text-center text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+        <div class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-2 text-center text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
           <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
         </div>
 
-        <div id="heatmapGrid" class="grid grid-cols-7 gap-2 flex-1"></div>
+        <div id="heatmapGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2 flex-1"></div>
 
         <!-- Selected Day Action Bar -->
         <div id="dayFilterBar" class="hidden mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="text-slate-600 dark:text-slate-300">Selected: <strong id="selectedDateText"></strong></span>
+          <span class="text-slate-600 dark:text-slate-300">Viewing: <strong id="selectedDateText"></strong></span>
           <div class="flex items-center gap-3">
             <button id="addForSelectedDayBtn" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-1">
-              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add for this day
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add Entry
             </button>
             <button id="clearDayFilterBtn" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Show All Month</button>
           </div>
@@ -219,36 +198,40 @@
       </div>
 
       <!-- Category Breakdown -->
-      <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-soft flex flex-col">
+      <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-soft flex flex-col">
         <div class="flex items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-base font-bold tracking-tight">Category Breakdown</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Monthly distribution by category</p>
+            <h2 class="text-sm sm:text-base font-bold tracking-tight">Category Breakdown</h2>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">Monthly distribution</p>
           </div>
-          <!-- Toggle Expense / Income -->
           <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-[11px] font-semibold">
             <button id="breakdownExpenseBtn" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-sm transition">Expense</button>
             <button id="breakdownIncomeBtn" class="px-2.5 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Income</button>
           </div>
         </div>
 
-        <div id="categoryBreakdownList" class="space-y-3.5 flex-1 overflow-y-auto max-h-[340px] pr-1"></div>
+        <div id="categoryBreakdownList" class="space-y-3 flex-1 overflow-y-auto max-h-[300px] sm:max-h-[340px] pr-1"></div>
       </div>
     </section>
 
-    <!-- 4. TRANSACTION HISTORY -->
+    <!-- 3. TRANSACTION HISTORY -->
     <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft overflow-hidden">
       <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-bold tracking-tight">Transaction Log</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Filter by account, type, category, or search notes.</p>
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold tracking-tight">Transaction Log</h2>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Filter by account, type, category, or search.</p>
+          </div>
+          <span id="compactNetWorthBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 lg:hidden cursor-pointer" title="Tap to view all account balances">
+            Total: ₹0
+          </span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <!-- Search -->
-          <div class="relative flex-1 sm:flex-none">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="searchInput" type="text" placeholder="Search note..." class="w-full sm:w-44 pl-9 pr-3 py-1.5 text-xs sm:text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition" />
+          <div class="relative flex-1 min-w-[140px] sm:flex-none">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" placeholder="Search note..." class="w-full sm:w-44 pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition" />
           </div>
 
           <!-- Account Filter -->
@@ -265,7 +248,7 @@
           </select>
 
           <!-- Category Filter -->
-          <select id="categoryFilter" class="px-2.5 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 outline-none font-medium max-w-[160px]">
+          <select id="categoryFilter" class="px-2.5 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 outline-none font-medium max-w-[150px]">
             <option value="ALL">All Categories</option>
           </select>
 
@@ -281,78 +264,113 @@
         </div>
       </div>
 
-      <div id="transactionListContainer" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[500px] overflow-y-auto"></div>
+      <div id="transactionListContainer" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[460px] overflow-y-auto"></div>
     </section>
 
-    <footer class="text-center text-xs text-slate-400 dark:text-slate-600 pb-6">
-      RupeeHabit stores all balances and transactions privately in your browser (<span class="font-mono">localStorage</span>).
+    <footer class="text-center text-[11px] sm:text-xs text-slate-400 dark:text-slate-600 pb-4">
+      Aj Wallet stores all balances and transactions privately in your browser (<span class="font-mono">localStorage</span>).
     </footer>
   </main>
 
+  <!-- MOBILE BOTTOM NAVIGATION BAR (Super fast thumb access) -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center justify-around gap-2">
+    <button id="mobileBalancesBtn" class="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300 px-3 py-1 rounded-xl active:bg-slate-100 dark:active:bg-slate-800">
+      <i data-lucide="landmark" class="w-5 h-5"></i>
+      <span>Balances</span>
+    </button>
+    <button id="mobileAddBtn" class="flex items-center gap-1.5 bg-indigo-600 active:scale-95 text-white px-5 py-2.5 rounded-2xl text-xs font-bold shadow-md transition">
+      <i data-lucide="plus" class="w-4 h-4"></i>
+      <span>Add Entry</span>
+    </button>
+    <button id="mobileTransferBtn" class="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 px-3 py-1 rounded-xl active:bg-slate-100 dark:active:bg-slate-800">
+      <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+      <span>Transfer</span>
+    </button>
+  </nav>
+
   <!-- ================= MODALS ================= -->
 
-  <!-- 1. INITIAL ACCOUNT BALANCES SETUP MODAL -->
+  <!-- 1. ACCOUNT BALANCES & OPENING SETUP MODAL -->
   <div id="balancesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-base font-bold">Opening Account Balances</h3>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Enter your starting balance for each account (₹)</p>
+          <h3 class="text-base font-bold">Accounts & Opening Balances</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Live balance shown above each input (₹)</p>
         </div>
         <button id="closeBalancesModalBtn" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <form id="balancesForm" class="p-6 space-y-4">
+      <form id="balancesForm" class="p-5 sm:p-6 space-y-3.5 overflow-y-auto">
+        <div class="rounded-xl bg-slate-900 dark:bg-indigo-600 text-white p-3.5 flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-300 dark:text-indigo-100">Total Net Worth</span>
+          <span id="modalTotalNetWorth" class="text-lg font-extrabold">₹0</span>
+        </div>
+
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">1. Personal (Union Bank)</label>
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">1. Personal (Union Bank)</label>
+            <span id="live_union" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Live: ₹0</span>
+          </div>
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
-            <input id="bal_union" type="number" step="0.01" placeholder="0" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm font-bold" />
+            <input id="bal_union" type="number" step="0.01" placeholder="Opening balance" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm font-bold" />
           </div>
         </div>
+
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">2. Savings (Kotak)</label>
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">2. Savings (Kotak)</label>
+            <span id="live_kotak" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Live: ₹0</span>
+          </div>
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
-            <input id="bal_kotak" type="number" step="0.01" placeholder="0" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm font-bold" />
+            <input id="bal_kotak" type="number" step="0.01" placeholder="Opening balance" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm font-bold" />
           </div>
         </div>
+
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">3. Emergency Fund (SBI)</label>
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">3. Emergency Fund (SBI)</label>
+            <span id="live_sbi" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Live: ₹0</span>
+          </div>
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
-            <input id="bal_sbi" type="number" step="0.01" placeholder="0" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm font-bold" />
+            <input id="bal_sbi" type="number" step="0.01" placeholder="Opening balance" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm font-bold" />
           </div>
         </div>
+
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">4. Cash (Cash in Hand)</label>
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">4. Cash (Cash in Hand)</label>
+            <span id="live_cash" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Live: ₹0</span>
+          </div>
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
-            <input id="bal_cash" type="number" step="0.01" placeholder="0" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm font-bold" />
+            <input id="bal_cash" type="number" step="0.01" placeholder="Opening balance" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm font-bold" />
           </div>
         </div>
+
         <div class="pt-2 flex flex-col sm:flex-row gap-2 justify-end">
           <button type="button" id="skipBalancesBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Skip / Start with ₹0</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">Save Balances</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">Save Balances</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 2. ADD TRANSACTION MODAL -->
-  <div id="txModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-        <h3 id="txModalTitle" class="text-base font-bold">Add Transaction</h3>
+  <!-- 2. ADD TRANSACTION MODAL (Opens directly from Heatmap Date click!) -->
+  <div id="txModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 id="txModalTitle" class="text-base font-bold">Add Entry</h3>
         <button id="closeTxModalBtn" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <form id="txForm" class="p-6 space-y-4">
-        <input type="hidden" id="editTxId" />
-
+      <form id="txForm" class="p-5 sm:p-6 space-y-4 overflow-y-auto">
         <!-- Type Switcher -->
         <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
           <button type="button" id="typeExpenseTab" class="py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-sm">
@@ -370,7 +388,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Amount (₹)</label>
-            <input id="txAmount" type="number" min="0.01" step="0.01" required placeholder="e.g. 250" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm font-bold" />
+            <input id="txAmount" type="number" min="0.01" step="0.01" required placeholder="e.g. 250" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-base font-bold" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Date</label>
@@ -396,7 +414,7 @@
               <select id="txToAccount" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-xs font-medium"></select>
             </div>
           </div>
-          <p id="txTransferError" class="hidden text-[11px] font-semibold text-rose-600 dark:text-rose-400">Please select two different accounts for a transfer.</p>
+          <p id="txTransferError" class="hidden text-[11px] font-semibold text-rose-600 dark:text-rose-400">Please select two different accounts.</p>
         </div>
 
         <!-- Category -->
@@ -408,60 +426,18 @@
         <!-- Note -->
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Short Note (optional)</label>
-          <input id="txNote" type="text" maxlength="80" placeholder="e.g. Petrol, ATM withdrawal, Freelance client..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm" />
+          <input id="txNote" type="text" maxlength="80" placeholder="e.g. Petrol, Lunch, ATM withdrawal..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none text-sm" />
         </div>
 
         <div class="pt-2 flex justify-end gap-2">
-          <button type="button" id="cancelTxModalBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
-          <button type="submit" id="saveTxBtn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">Save Transaction</button>
+          <button type="button" id="cancelTxModalBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
+          <button type="submit" id="saveTxBtn" class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">Save Entry</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 3. ACCOUNT TRANSFER MODAL -->
-  <div id="transferModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="text-base font-bold">Transfer Between Accounts</h3>
-        <button id="closeTransferModalBtn" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <form id="transferForm" class="p-6 space-y-4">
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">From Account</label>
-            <select id="transferFrom" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-xs font-medium"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">To Account</label>
-            <select id="transferTo" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-xs font-medium"></select>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Amount (₹)</label>
-            <input id="transferAmount" type="number" min="1" step="0.01" required placeholder="e.g. 2000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-sm font-bold" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Date</label>
-            <input id="transferDate" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-sm" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Note (optional)</label>
-          <input id="transferNote" type="text" placeholder="e.g. Moving to Emergency Fund" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-sm" />
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" id="cancelTransferBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">Transfer</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 4. DAILY LIMIT SETTINGS MODAL -->
+  <!-- 3. DAILY LIMIT SETTINGS MODAL -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-sm border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
@@ -484,7 +460,7 @@
     </div>
   </div>
 
-  <!-- 5. RESET ALL DATA MODAL -->
+  <!-- 4. RESET ALL DATA MODAL -->
   <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-sm border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
       <div class="w-11 h-11 rounded-2xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
@@ -503,14 +479,17 @@
   </div>
 
   <script>
-    const STORE_KEY = 'rupeehabit_v2_data';
+    // =========================================================================
+    // 1. CONSTANTS
+    // =========================================================================
+    const STORE_KEY = 'rupeehabit_v2_data'; // Kept so existing saved data loads seamlessly
     const THEME_KEY = 'rupeehabit_v2_theme';
 
     const ACCOUNTS = [
-      { id: 'union', name: 'Personal (Union Bank)', short: 'Union Bank', icon: 'landmark', accent: 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10' },
-      { id: 'kotak', name: 'Savings (Kotak)', short: 'Kotak Savings', icon: 'piggy-bank', accent: 'text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-500/10' },
-      { id: 'sbi', name: 'Emergency Fund (SBI)', short: 'SBI Emergency', icon: 'shield-check', accent: 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10' },
-      { id: 'cash', name: 'Cash (Cash in Hand)', short: 'Cash', icon: 'banknote', accent: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-500/10' },
+      { id: 'union', name: 'Personal (Union Bank)', short: 'Union Bank' },
+      { id: 'kotak', name: 'Savings (Kotak)', short: 'Kotak Savings' },
+      { id: 'sbi', name: 'Emergency Fund (SBI)', short: 'SBI Emergency' },
+      { id: 'cash', name: 'Cash (Cash in Hand)', short: 'Cash' },
     ];
     const ACCOUNT_MAP = Object.fromEntries(ACCOUNTS.map(a => [a.id, a]));
 
@@ -549,6 +528,9 @@
 
     const PALETTE = ['#4f46e5', '#06b6d4', '#10b981', '#f59e0b', '#f97316', '#ec4899', '#8b5cf6', '#ef4444', '#14b8a6', '#6366f1'];
 
+    // =========================================================================
+    // 2. STATE
+    // =========================================================================
     const today = new Date();
     let state = {
       viewYear: today.getFullYear(),
@@ -568,6 +550,9 @@
       }
     };
 
+    // =========================================================================
+    // 3. HELPERS
+    // =========================================================================
     const formatINR = (num) => new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency: 'INR',
@@ -591,7 +576,7 @@
       setTimeout(() => {
         el.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => el.remove(), 300);
-      }, 2600);
+      }, 2400);
     };
 
     const toggleModal = (id, show) => {
@@ -600,9 +585,10 @@
       el.classList.toggle('flex', show);
     };
 
-    const saveData = () => {
-      localStorage.setItem(STORE_KEY, JSON.stringify(state.data));
-    };
+    // =========================================================================
+    // 4. STORAGE
+    // =========================================================================
+    const saveData = () => localStorage.setItem(STORE_KEY, JSON.stringify(state.data));
 
     const loadData = () => {
       try {
@@ -626,15 +612,16 @@
       }
     };
 
+    // =========================================================================
+    // 5. COMPUTATIONS
+    // =========================================================================
     const computeAccountBalances = () => {
       const bal = { ...state.data.initialBalances };
       state.data.transactions.forEach(tx => {
         const amt = Number(tx.amount) || 0;
-        if (tx.type === 'income') {
-          bal[tx.accountId] = (bal[tx.accountId] || 0) + amt;
-        } else if (tx.type === 'expense') {
-          bal[tx.accountId] = (bal[tx.accountId] || 0) - amt;
-        } else if (tx.type === 'transfer') {
+        if (tx.type === 'income') bal[tx.accountId] = (bal[tx.accountId] || 0) + amt;
+        else if (tx.type === 'expense') bal[tx.accountId] = (bal[tx.accountId] || 0) - amt;
+        else if (tx.type === 'transfer') {
           bal[tx.accountId] = (bal[tx.accountId] || 0) - amt;
           bal[tx.toAccountId] = (bal[tx.toAccountId] || 0) + amt;
         }
@@ -650,9 +637,7 @@
     const computeStreak = () => {
       const dailyExp = {};
       state.data.transactions.forEach(tx => {
-        if (tx.type === 'expense') {
-          dailyExp[tx.date] = (dailyExp[tx.date] || 0) + Number(tx.amount);
-        }
+        if (tx.type === 'expense') dailyExp[tx.date] = (dailyExp[tx.date] || 0) + Number(tx.amount);
       });
       let streak = 0;
       const cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
@@ -665,11 +650,16 @@
       return streak;
     };
 
+    // =========================================================================
+    // 6. RENDERING
+    // =========================================================================
     const render = () => {
-      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       document.getElementById('currentMonthLabel').textContent = `${monthNames[state.viewMonth]} ${state.viewYear}`;
 
-      renderAccounts();
+      const balances = computeAccountBalances();
+      const totalNetWorth = Object.values(balances).reduce((a, b) => a + b, 0);
+      document.getElementById('compactNetWorthBadge').textContent = `Total: ${formatINR(totalNetWorth)}`;
 
       const monthTxs = getMonthTransactions();
       const monthIncome = monthTxs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
@@ -682,7 +672,7 @@
 
       const netEl = document.getElementById('metricNetFlow');
       netEl.textContent = (netFlow > 0 ? '+' : '') + formatINR(netFlow);
-      netEl.className = `text-xl sm:text-2xl font-extrabold tracking-tight ${
+      netEl.className = `text-lg sm:text-2xl font-extrabold tracking-tight ${
         netFlow > 0 ? 'text-emerald-600 dark:text-emerald-400' : netFlow < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'
       }`;
 
@@ -695,59 +685,13 @@
       if (window.lucide) lucide.createIcons();
     };
 
-    const renderAccounts = () => {
-      const balances = computeAccountBalances();
-      const total = Object.values(balances).reduce((a, b) => a + b, 0);
-      const grid = document.getElementById('accountsGrid');
-
-      const cardsHtml = ACCOUNTS.map(acc => {
-        const current = balances[acc.id] || 0;
-        const opening = state.data.initialBalances[acc.id] || 0;
-        return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-soft flex flex-col justify-between">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">${acc.name}</span>
-              <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${acc.accent}">
-                <i data-lucide="${acc.icon}" class="w-4 h-4"></i>
-              </span>
-            </div>
-            <div>
-              <div class="text-xl sm:text-2xl font-extrabold tracking-tight ${current < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}">
-                ${formatINR(current)}
-              </div>
-              <p class="text-[11px] text-slate-400 mt-1">Opening: ${formatINR(opening)}</p>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const totalCard = `
-        <div class="bg-gradient-to-br from-slate-900 to-indigo-950 dark:from-indigo-600 dark:to-violet-700 rounded-2xl p-4 text-white shadow-soft flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <span class="text-xs font-semibold text-slate-300 dark:text-indigo-100">Total Net Worth</span>
-            <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-              <i data-lucide="sparkles" class="w-4 h-4"></i>
-            </span>
-          </div>
-          <div>
-            <div class="text-xl sm:text-2xl font-extrabold tracking-tight">${formatINR(total)}</div>
-            <p class="text-[11px] text-slate-300 dark:text-indigo-100 mt-1">Combined across ${ACCOUNTS.length} accounts</p>
-          </div>
-        </div>
-      `;
-
-      grid.innerHTML = cardsHtml + totalCard;
-    };
-
     const renderHeatmap = (monthTxs) => {
       const grid = document.getElementById('heatmapGrid');
       grid.innerHTML = '';
 
       const dailyTotals = {};
       monthTxs.forEach(tx => {
-        if (tx.type === 'expense') {
-          dailyTotals[tx.date] = (dailyTotals[tx.date] || 0) + Number(tx.amount);
-        }
+        if (tx.type === 'expense') dailyTotals[tx.date] = (dailyTotals[tx.date] || 0) + Number(tx.amount);
       });
 
       const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
@@ -779,17 +723,20 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.disabled = isFuture;
-        btn.className = `heatmap-cell relative aspect-square rounded-xl flex flex-col items-center justify-center p-1 select-none ${colorCls} ${isSelected ? 'selected' : ''}`;
-        btn.title = isFuture ? `${dStr}` : `${dStr}: ${formatINR(spent)} spent`;
+        btn.className = `heatmap-cell relative aspect-square rounded-xl flex flex-col items-center justify-center p-0.5 sm:p-1 select-none ${colorCls} ${isSelected ? 'selected' : ''}`;
+        btn.title = isFuture ? `${dStr}` : `Tap to log for ${dStr} (${formatINR(spent)} spent)`;
         btn.innerHTML = `
           <span class="text-[11px] sm:text-xs font-bold leading-none">${d}</span>
-          ${!isFuture && spent > 0 ? `<span class="text-[9px] font-semibold opacity-90 mt-0.5 hidden sm:block">₹${Math.round(spent)}</span>` : ''}
+          ${!isFuture && spent > 0 ? `<span class="text-[8px] sm:text-[9px] font-semibold opacity-95 mt-0.5 leading-none">₹${Math.round(spent)}</span>` : ''}
           ${dStr === tStr ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-white"></span>` : ''}
         `;
+
+        // Directly open the Expense / Income / Transfer input modal for this date
         if (!isFuture) {
           btn.addEventListener('click', () => {
-            state.selectedDate = state.selectedDate === dStr ? null : dStr;
+            state.selectedDate = dStr;
             render();
+            openAddTxModal(dStr, 'expense');
           });
         }
         grid.appendChild(btn);
@@ -814,11 +761,7 @@
       const total = filtered.reduce((s, t) => s + Number(t.amount), 0);
 
       if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="py-12 text-center text-slate-400">
-            <p class="text-xs font-medium">No ${state.breakdownType} entries for this month yet.</p>
-          </div>
-        `;
+        container.innerHTML = `<div class="py-10 text-center text-slate-400 text-xs font-medium">No ${state.breakdownType} entries yet.</div>`;
         return;
       }
 
@@ -868,8 +811,8 @@
       if (list.length === 0) {
         container.innerHTML = `
           <div class="py-12 px-4 text-center text-slate-400">
-            <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">No transactions yet</p>
-            <p class="text-xs mt-1">Click "+ Add Transaction" to record an income or expense.</p>
+            <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">No entries found</p>
+            <p class="text-xs mt-1">Tap any date on the heatmap or "+ Add Entry" to log one.</p>
           </div>
         `;
         return;
@@ -892,29 +835,29 @@
         const sign = isInc ? '+' : isTrans ? '' : '−';
 
         return `
-          <div class="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition group">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${iconBg}">
+          <div class="px-3.5 sm:px-5 py-3 flex items-center justify-between gap-2.5 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 ${iconBg}">
                 <i data-lucide="${iconName}" class="w-4 h-4"></i>
               </div>
               <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${tx.note || tx.category}</p>
-                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">${tx.note || tx.category}</p>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
                     ${isTrans ? `${acc} → ${toAcc}` : acc}
                   </span>
                 </div>
-                <div class="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                   <span>${tx.date}</span>
                   <span>•</span>
                   <span class="truncate">${tx.category}</span>
                 </div>
               </div>
             </div>
-            <div class="flex items-center gap-2.5 shrink-0">
-              <span class="text-sm sm:text-base font-bold ${amtColor}">${sign}${formatINR(tx.amount)}</span>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <span class="text-xs sm:text-base font-bold ${amtColor}">${sign}${formatINR(tx.amount)}</span>
               <button onclick="deleteTx('${tx.id}')" title="Delete" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-500/20 text-slate-400 hover:text-rose-500 transition">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <i data-lucide="trash-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
               </button>
             </div>
           </div>
@@ -922,19 +865,19 @@
       }).join('');
     };
 
+    // =========================================================================
+    // 7. POPULATE SELECTS & MODAL CONTROLS
+    // =========================================================================
     const populateSelects = () => {
       const txAcc = document.getElementById('txAccount');
       const txFrom = document.getElementById('txFromAccount');
       const txTo = document.getElementById('txToAccount');
-      const trFrom = document.getElementById('transferFrom');
-      const trTo = document.getElementById('transferTo');
       const accFilter = document.getElementById('accountFilter');
 
-      [txAcc, txFrom, txTo, trFrom, trTo].forEach(sel => {
+      [txAcc, txFrom, txTo].forEach(sel => {
         sel.innerHTML = ACCOUNTS.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
       });
       txTo.value = 'cash';
-      trTo.value = 'kotak';
 
       accFilter.innerHTML = `<option value="ALL">All Accounts</option>` +
         ACCOUNTS.map(a => `<option value="${a.id}">${a.short}</option>`).join('');
@@ -987,31 +930,40 @@
     };
 
     const openBalancesModal = () => {
-      document.getElementById('bal_union').value = state.data.initialBalances.union || '';
-      document.getElementById('bal_kotak').value = state.data.initialBalances.kotak || '';
-      document.getElementById('bal_sbi').value = state.data.initialBalances.sbi || '';
-      document.getElementById('bal_cash').value = state.data.initialBalances.cash || '';
+      const live = computeAccountBalances();
+      const total = Object.values(live).reduce((a, b) => a + b, 0);
+      document.getElementById('modalTotalNetWorth').textContent = formatINR(total);
+      ACCOUNTS.forEach(a => {
+        document.getElementById(`live_${a.id}`).textContent = `Live: ${formatINR(live[a.id] || 0)}`;
+        document.getElementById(`bal_${a.id}`).value = state.data.initialBalances[a.id] || '';
+      });
       toggleModal('balancesModal', true);
     };
 
     const openAddTxModal = (dateOverride = null, initialType = 'expense') => {
       document.getElementById('txForm').reset();
-      document.getElementById('editTxId').value = '';
-      document.getElementById('txModalTitle').textContent = initialType === 'transfer' ? 'Transfer Between Accounts' : 'Add Transaction';
-      document.getElementById('txDate').value = dateOverride || state.selectedDate || todayStr();
+      const targetDate = dateOverride || state.selectedDate || todayStr();
+      document.getElementById('txModalTitle').textContent = initialType === 'transfer'
+        ? 'Transfer Between Accounts'
+        : `Add Entry (${targetDate})`;
+      document.getElementById('txDate').value = targetDate;
       document.getElementById('txFromAccount').value = 'union';
       document.getElementById('txToAccount').value = 'cash';
       setTxModalType(initialType);
       toggleModal('txModal', true);
+      setTimeout(() => document.getElementById('txAmount').focus(), 120);
     };
 
     window.deleteTx = (id) => {
       state.data.transactions = state.data.transactions.filter(t => t.id !== id);
       saveData();
       render();
-      showToast('Transaction deleted');
+      showToast('Entry deleted');
     };
 
+    // =========================================================================
+    // 8. EVENT LISTENERS
+    // =========================================================================
     const initTheme = () => {
       const saved = localStorage.getItem(THEME_KEY);
       document.documentElement.classList.toggle('dark', saved === 'dark');
@@ -1022,6 +974,7 @@
       localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
     });
 
+    // Month nav
     document.getElementById('prevMonthBtn').addEventListener('click', () => {
       state.viewMonth--;
       if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
@@ -1039,8 +992,9 @@
       state.selectedDate = null;
       render();
     });
-    document.getElementById('addForSelectedDayBtn').addEventListener('click', () => openAddTxModal(state.selectedDate));
+    document.getElementById('addForSelectedDayBtn').addEventListener('click', () => openAddTxModal(state.selectedDate, 'expense'));
 
+    // Breakdown toggle
     document.getElementById('breakdownExpenseBtn').addEventListener('click', (e) => {
       state.breakdownType = 'expense';
       e.target.className = 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-sm transition';
@@ -1054,8 +1008,10 @@
       renderBreakdown(getMonthTransactions());
     });
 
+    // Balances Modal triggers
     document.getElementById('openBalanceBtn').addEventListener('click', openBalancesModal);
-    document.getElementById('editBalancesLink').addEventListener('click', openBalancesModal);
+    document.getElementById('mobileBalancesBtn').addEventListener('click', openBalancesModal);
+    document.getElementById('compactNetWorthBadge').addEventListener('click', openBalancesModal);
     document.getElementById('closeBalancesModalBtn').addEventListener('click', () => toggleModal('balancesModal', false));
     document.getElementById('skipBalancesBtn').addEventListener('click', () => {
       state.data.initialized = true;
@@ -1079,8 +1035,11 @@
       showToast('Account balances updated!');
     });
 
+    // Transaction Modal triggers (Desktop + Mobile)
     document.getElementById('headerTransferBtn').addEventListener('click', () => openAddTxModal(null, 'transfer'));
+    document.getElementById('mobileTransferBtn').addEventListener('click', () => openAddTxModal(null, 'transfer'));
     document.getElementById('openAddModalBtn').addEventListener('click', () => openAddTxModal(null, 'expense'));
+    document.getElementById('mobileAddBtn').addEventListener('click', () => openAddTxModal(null, 'expense'));
     document.getElementById('closeTxModalBtn').addEventListener('click', () => toggleModal('txModal', false));
     document.getElementById('cancelTxModalBtn').addEventListener('click', () => toggleModal('txModal', false));
     document.getElementById('typeExpenseTab').addEventListener('click', () => setTxModalType('expense'));
@@ -1131,39 +1090,7 @@
       showToast(`${tx.type === 'income' ? 'Income' : 'Expense'} saved!`);
     });
 
-    document.getElementById('openTransferBtn').addEventListener('click', () => {
-      document.getElementById('transferForm').reset();
-      document.getElementById('transferFrom').value = 'union';
-      document.getElementById('transferTo').value = 'kotak';
-      document.getElementById('transferDate').value = todayStr();
-      toggleModal('transferModal', true);
-    });
-    document.getElementById('closeTransferModalBtn').addEventListener('click', () => toggleModal('transferModal', false));
-    document.getElementById('cancelTransferBtn').addEventListener('click', () => toggleModal('transferModal', false));
-    document.getElementById('transferForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const from = document.getElementById('transferFrom').value;
-      const to = document.getElementById('transferTo').value;
-      if (from === to) {
-        showToast('Please choose two different accounts', 'error');
-        return;
-      }
-      state.data.transactions.push({
-        id: `tr_${Date.now()}`,
-        type: 'transfer',
-        amount: parseFloat(document.getElementById('transferAmount').value),
-        date: document.getElementById('transferDate').value,
-        accountId: from,
-        toAccountId: to,
-        category: 'Account Transfer',
-        note: document.getElementById('transferNote').value.trim() || `Transfer to ${ACCOUNT_MAP[to].short}`,
-      });
-      saveData();
-      toggleModal('transferModal', false);
-      render();
-      showToast('Transfer completed!');
-    });
-
+    // Daily Limit Settings
     document.getElementById('openSettingsBtn').addEventListener('click', () => {
       document.getElementById('settingDailyLimit').value = state.data.dailyLimit;
       toggleModal('settingsModal', true);
@@ -1179,6 +1106,7 @@
       showToast('Daily limit updated');
     });
 
+    // Reset Modal
     document.getElementById('openResetModalBtn').addEventListener('click', () => toggleModal('resetModal', true));
     document.getElementById('cancelResetBtn').addEventListener('click', () => toggleModal('resetModal', false));
     document.getElementById('clearTxOnlyBtn').addEventListener('click', () => {
@@ -1204,6 +1132,7 @@
       showToast('Everything reset');
     });
 
+    // Filters
     document.getElementById('searchInput').addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
       renderTransactionList(getMonthTransactions());
@@ -1225,6 +1154,7 @@
       if (window.lucide) lucide.createIcons();
     });
 
+    // CSV Export
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
       if (state.data.transactions.length === 0) {
         showToast('No transactions to export', 'error');
@@ -1245,12 +1175,13 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `rupeehabit-${todayStr()}.csv`;
+      a.download = `aj-wallet-${todayStr()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('CSV exported!');
     });
 
+    // Boot
     initTheme();
     populateSelects();
     loadData();
