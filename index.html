@@ -225,6 +225,7 @@
             <select id="qlType" class="w-full px-2.5 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-xs font-bold">
               <option value="expense">Expense (−)</option>
               <option value="income">Income (+)</option>
+              <option value="transfer">Transfer (⇄)</option>
             </select>
           </div>
 
@@ -234,8 +235,13 @@
           </div>
 
           <div>
-            <label class="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1">Account</label>
+            <label id="qlAccountLabel" class="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1">Account</label>
             <select id="qlAccount" class="w-full px-2.5 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-xs font-medium"></select>
+          </div>
+
+          <div id="qlToAccountWrap" class="hidden">
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1">To Account</label>
+            <select id="qlToAccount" class="w-full px-2.5 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-xs font-medium"></select>
           </div>
 
           <div>
@@ -252,11 +258,14 @@
         </div>
 
         <!-- Tappable Category Pill Buttons -->
-        <div class="space-y-2 pt-1 border-t border-neutral-100 dark:border-neutral-800/80">
+        <div id="qlCategorySection" class="space-y-2 pt-1 border-t border-neutral-100 dark:border-neutral-800/80">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <label class="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Category</label>
               <span id="qlSelectedCategoryLabel" class="text-[11px] font-bold text-aj-red"></span>
+              <button type="button" id="openCategoriesModalBtn" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800 transition">
+                <i data-lucide="sliders-horizontal" class="w-3 h-3 text-aj-red"></i> Edit Categories
+              </button>
             </div>
             <div class="relative w-44 sm:w-52">
               <i data-lucide="search" class="w-3 h-3 text-neutral-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
@@ -539,9 +548,14 @@
 
         <!-- Category (Searchable Tappable Pill Buttons) -->
         <div id="txCategoryGroup" class="space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="block text-xs font-semibold text-neutral-600 dark:text-neutral-300">Category</label>
-            <span id="selectedCategoryLabel" class="text-[11px] font-bold text-aj-red truncate max-w-[60%]"></span>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <label class="block text-xs font-semibold text-neutral-600 dark:text-neutral-300">Category</label>
+              <button type="button" id="modalManageCategoriesBtn" class="text-[10px] font-semibold text-aj-red hover:underline flex items-center gap-0.5">
+                <i data-lucide="pencil" class="w-3 h-3"></i> Edit
+              </button>
+            </div>
+            <span id="selectedCategoryLabel" class="text-[11px] font-bold text-aj-red truncate max-w-[55%]"></span>
           </div>
           <div class="relative">
             <i data-lucide="search" class="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -579,6 +593,53 @@
         <button id="clearTxOnlyBtn" class="w-full px-4 py-2 rounded-xl text-xs font-semibold bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-neutral-900 dark:text-white transition">Clear Transactions Only (Keep Balances)</button>
         <button id="clearEverythingBtn" class="w-full px-4 py-2 rounded-xl text-xs font-semibold bg-aj-red hover:bg-red-700 text-white transition">Reset Everything &amp; Re-enter Balances</button>
         <button id="cancelResetBtn" class="w-full px-4 py-2 rounded-xl text-xs font-semibold bg-neutral-50 hover:bg-neutral-100 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 transition">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. MANAGE CATEGORIES MODAL (Add, Rename & Delete) -->
+  <div id="categoriesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white dark:bg-neutral-950 rounded-2xl w-full max-w-md border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold">Manage Categories</h3>
+          <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Add, rename, or delete Expense &amp; Income categories</p>
+        </div>
+        <button id="closeCategoriesModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- Expense / Income Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-neutral-100 dark:bg-neutral-900 rounded-xl">
+          <button type="button" id="catMgrExpenseTab" class="py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-neutral-950 text-aj-red shadow-sm">
+            Expense Categories
+          </button>
+          <button type="button" id="catMgrIncomeTab" class="py-2 rounded-lg text-xs font-bold transition text-neutral-500 dark:text-neutral-400">
+            Income Categories
+          </button>
+        </div>
+
+        <!-- Add New Category Form -->
+        <form id="addCategoryForm" class="flex gap-2">
+          <input id="newCategoryInput" type="text" maxlength="40" required placeholder="New category name..." class="flex-1 px-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-xs font-medium" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-aj-red hover:bg-red-700 text-white text-xs font-bold shadow-sm flex items-center gap-1 transition shrink-0">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+          </button>
+        </form>
+
+        <!-- Category List -->
+        <div id="categoriesManagerList" class="divide-y divide-neutral-100 dark:divide-neutral-800 border border-neutral-200 dark:border-neutral-800 rounded-xl overflow-hidden max-h-[45vh] overflow-y-auto"></div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between gap-2 shrink-0">
+        <button type="button" id="resetDefaultCategoriesBtn" class="text-xs font-semibold text-neutral-500 hover:text-aj-red transition">
+          Reset Defaults
+        </button>
+        <button type="button" id="doneCategoriesModalBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 hover:opacity-90 transition">
+          Done
+        </button>
       </div>
     </div>
   </div>
@@ -632,13 +693,13 @@
     ];
     const ACCOUNT_MAP = Object.fromEntries(ACCOUNTS.map(a => [a.id, a]));
 
-    const INCOME_CATEGORIES = [
+    const DEFAULT_INCOME_CATEGORIES = [
       'Salary', 'Freelancing', 'Affiliate Income', 'Business Income',
       'Sponsorships', 'Cashback & Rewards', 'Refunds', 'Interest Income',
       'Gifts / Grants', 'Deepuuu', 'Loans',
     ];
 
-    const EXPENSE_CATEGORIES = [
+    const DEFAULT_EXPENSE_CATEGORIES = [
       'Household Groceries', 'My Diet', 'Junk / Outside Food', 'Personal Care',
       'Entertainment', 'Shopping', 'Travel & Trips', 'College Fees / Sem Fees',
       'Books & Stationery', 'Courses / Certifications', 'Exam Fees', 'Fuel',
@@ -647,6 +708,9 @@
       'EMI & Loans', 'Bank Charges', 'Insurance', 'Investments',
       'Donations', 'Miscellaneous',
     ];
+
+    const getIncomeCategories = () => state.data.incomeCategories;
+    const getExpenseCategories = () => state.data.expenseCategories;
 
     const PALETTE = ['#E11D2E', '#171717', '#ef4444', '#404040', '#b91c1c', '#525252', '#991b1b', '#737373'];
 
@@ -670,6 +734,8 @@
       viewMonth: TODAY_IST.getFullYear() > MAX_YEAR ? MAX_MONTH : TODAY_IST.getMonth(),
       selectedDate: null,
       editingTxId: null,
+      catManagerType: 'expense',
+      editingCatIndex: null,
       breakdownType: 'expense',
       txModalType: 'expense',
       searchQuery: '',
@@ -680,6 +746,8 @@
         initialized: false,
         initialBalances: { union: 0, kotak: 0, sbi: 0, cash: 0 },
         transactions: [],
+        expenseCategories: [...DEFAULT_EXPENSE_CATEGORIES],
+        incomeCategories: [...DEFAULT_INCOME_CATEGORIES],
       }
     };
 
@@ -739,6 +807,12 @@
               cash: Number(parsed.initialBalances?.cash || 0),
             },
             transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+            expenseCategories: Array.isArray(parsed.expenseCategories) && parsed.expenseCategories.length > 0
+              ? parsed.expenseCategories
+              : [...DEFAULT_EXPENSE_CATEGORIES],
+            incomeCategories: Array.isArray(parsed.incomeCategories) && parsed.incomeCategories.length > 0
+              ? parsed.incomeCategories
+              : [...DEFAULT_INCOME_CATEGORIES],
           };
         }
       } catch (e) {
@@ -1026,9 +1100,23 @@
     // =========================================================================
     // 7. POPULATE SELECTS, CATEGORY PILLS & MODAL CONTROLS
     // =========================================================================
+    const updateQuickLogMode = () => {
+      const type = document.getElementById('qlType').value;
+      const isTransfer = type === 'transfer';
+      document.getElementById('qlAccountLabel').textContent = isTransfer ? 'From Account' : 'Account';
+      document.getElementById('qlToAccountWrap').classList.toggle('hidden', !isTransfer);
+      document.getElementById('qlCategorySection').classList.toggle('hidden', isTransfer);
+      document.getElementById('qlCategory').required = !isTransfer;
+      if (!isTransfer) {
+        document.getElementById('qlCategorySearch').value = '';
+        updateQuickLogCategories('');
+      }
+    };
+
     const updateQuickLogCategories = (query = '') => {
       const type = document.getElementById('qlType').value;
-      const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      if (type === 'transfer') return;
+      const list = type === 'income' ? getIncomeCategories() : getExpenseCategories();
       const q = query.trim().toLowerCase();
       const filtered = q ? list.filter(c => c.toLowerCase().includes(q)) : list;
       const container = document.getElementById('qlCategoryButtons');
@@ -1071,27 +1159,38 @@
       const txFrom = document.getElementById('txFromAccount');
       const txTo = document.getElementById('txToAccount');
       const qlAcc = document.getElementById('qlAccount');
+      const qlToAcc = document.getElementById('qlToAccount');
       const accFilter = document.getElementById('accountFilter');
 
-      [txAcc, txFrom, txTo, qlAcc].forEach(sel => {
+      [txAcc, txFrom, txTo, qlAcc, qlToAcc].forEach(sel => {
+        if (!sel) return;
+        const prev = sel.value;
         sel.innerHTML = ACCOUNTS.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+        if (prev && ACCOUNTS.some(a => a.id === prev)) sel.value = prev;
       });
-      txTo.value = 'cash';
-      updateQuickLogCategories();
-      document.getElementById('qlDate').value = todayStr();
+      if (txTo && !txTo.value) txTo.value = 'cash';
+      if (qlToAcc && qlToAcc.value === qlAcc.value) qlToAcc.value = 'cash';
+      updateQuickLogMode();
+      if (!document.getElementById('qlDate').value) {
+        document.getElementById('qlDate').value = todayStr();
+      }
 
+      const prevAccF = accFilter.value || 'ALL';
       accFilter.innerHTML = `<option value="ALL">All Accounts</option>` +
         ACCOUNTS.map(a => `<option value="${a.id}">${a.short}</option>`).join('');
+      accFilter.value = prevAccF;
 
       const catFilter = document.getElementById('categoryFilter');
+      const prevCatF = catFilter.value || 'ALL';
       catFilter.innerHTML =
         `<option value="ALL">All Categories</option>` +
-        `<optgroup label="Expense">${EXPENSE_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}</optgroup>` +
-        `<optgroup label="Income">${INCOME_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}</optgroup>`;
+        `<optgroup label="Expense">${getExpenseCategories().map(c => `<option value="${c.replace(/"/g, '&quot;')}">${c}</option>`).join('')}</optgroup>` +
+        `<optgroup label="Income">${getIncomeCategories().map(c => `<option value="${c.replace(/"/g, '&quot;')}">${c}</option>`).join('')}</optgroup>`;
+      catFilter.value = [...catFilter.options].some(o => o.value === prevCatF) ? prevCatF : 'ALL';
     };
 
     const renderTxCategoryButtons = (query = '') => {
-      const list = state.txModalType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      const list = state.txModalType === 'income' ? getIncomeCategories() : getExpenseCategories();
       const q = query.trim().toLowerCase();
       const filtered = q ? list.filter(c => c.toLowerCase().includes(q)) : list;
       const container = document.getElementById('txCategoryButtons');
@@ -1153,7 +1252,7 @@
         catGroup.classList.remove('hidden');
         trGroup.classList.add('hidden');
         catSel.required = true;
-        catSel.value = EXPENSE_CATEGORIES[0];
+        catSel.value = getExpenseCategories()[0] || '';
         renderTxCategoryButtons('');
       } else if (type === 'income') {
         incBtn.className = 'py-2 rounded-lg text-xs font-bold transition bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 shadow-sm';
@@ -1161,7 +1260,7 @@
         catGroup.classList.remove('hidden');
         trGroup.classList.add('hidden');
         catSel.required = true;
-        catSel.value = INCOME_CATEGORIES[0];
+        catSel.value = getIncomeCategories()[0] || '';
         renderTxCategoryButtons('');
       } else {
         trBtn.className = 'py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-neutral-950 text-neutral-900 dark:text-white shadow-sm';
@@ -1170,6 +1269,128 @@
         trGroup.classList.remove('hidden');
         catSel.required = false;
       }
+    };
+
+    // =========================================================================
+    // 7.5 CATEGORY MANAGER (ADD, RENAME, DELETE)
+    // =========================================================================
+    const syncAllCategoryUI = () => {
+      saveData();
+      populateSelects();
+      updateQuickLogCategories(document.getElementById('qlCategorySearch')?.value || '');
+      if (!document.getElementById('txModal').classList.contains('hidden') && state.txModalType !== 'transfer') {
+        renderTxCategoryButtons(document.getElementById('txCategorySearch')?.value || '');
+      }
+      render();
+    };
+
+    const setCategoryManagerTab = (type) => {
+      state.catManagerType = type;
+      state.editingCatIndex = null;
+      const expTab = document.getElementById('catMgrExpenseTab');
+      const incTab = document.getElementById('catMgrIncomeTab');
+      if (type === 'expense') {
+        expTab.className = 'py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-neutral-950 text-aj-red shadow-sm';
+        incTab.className = 'py-2 rounded-lg text-xs font-bold transition text-neutral-500 dark:text-neutral-400';
+      } else {
+        incTab.className = 'py-2 rounded-lg text-xs font-bold transition bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 shadow-sm';
+        expTab.className = 'py-2 rounded-lg text-xs font-bold transition text-neutral-500 dark:text-neutral-400';
+      }
+      renderCategoriesManager();
+    };
+
+    const renderCategoriesManager = () => {
+      const container = document.getElementById('categoriesManagerList');
+      const list = state.catManagerType === 'income' ? getIncomeCategories() : getExpenseCategories();
+
+      container.innerHTML = list.map((cat, idx) => {
+        const isEditing = state.editingCatIndex === idx;
+        const safeCat = cat.replace(/"/g, '&quot;');
+        if (isEditing) {
+          return `
+            <div class="px-3 py-2 flex items-center gap-2 bg-neutral-50 dark:bg-neutral-900/70">
+              <input type="text" id="renameCatInput_${idx}" value="${safeCat}" maxlength="40" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-neutral-950 border border-aj-red outline-none text-xs font-semibold" />
+              <button type="button" onclick="saveRenameCategory(${idx})" class="px-2.5 py-1.5 rounded-lg bg-aj-red text-white text-[11px] font-bold">Save</button>
+              <button type="button" onclick="cancelRenameCategory()" class="px-2 py-1.5 rounded-lg bg-neutral-200 dark:bg-neutral-800 text-[11px] font-semibold">Cancel</button>
+            </div>
+          `;
+        }
+        return `
+          <div class="px-3 py-2.5 flex items-center justify-between gap-2 hover:bg-neutral-50 dark:hover:bg-neutral-900/50 transition">
+            <span class="text-xs font-semibold text-neutral-900 dark:text-neutral-100 truncate">${cat}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="startRenameCategory(${idx})" title="Rename" class="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="deleteCategory(${idx})" title="Delete" class="p-1.5 rounded-lg hover:bg-red-100 dark:hover:bg-red-500/20 text-neutral-500 hover:text-aj-red transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+      if (state.editingCatIndex !== null) {
+        const inp = document.getElementById(`renameCatInput_${state.editingCatIndex}`);
+        if (inp) { inp.focus(); inp.select(); }
+      }
+    };
+
+    const openCategoriesModal = (initialType = 'expense') => {
+      document.getElementById('newCategoryInput').value = '';
+      setCategoryManagerTab(initialType === 'income' ? 'income' : 'expense');
+      toggleModal('categoriesModal', true);
+    };
+
+    window.startRenameCategory = (idx) => {
+      state.editingCatIndex = idx;
+      renderCategoriesManager();
+    };
+
+    window.cancelRenameCategory = () => {
+      state.editingCatIndex = null;
+      renderCategoriesManager();
+    };
+
+    window.saveRenameCategory = (idx) => {
+      const inp = document.getElementById(`renameCatInput_${idx}`);
+      if (!inp) return;
+      const nextName = inp.value.trim();
+      const list = state.catManagerType === 'income' ? getIncomeCategories() : getExpenseCategories();
+      const oldName = list[idx];
+      if (!nextName) {
+        showToast('Category name cannot be empty', 'error');
+        return;
+      }
+      if (list.some((c, i) => i !== idx && c.toLowerCase() === nextName.toLowerCase())) {
+        showToast('Category already exists', 'error');
+        return;
+      }
+      list[idx] = nextName;
+      // Also update existing transactions using the renamed category
+      state.data.transactions.forEach(tx => {
+        if (tx.type === state.catManagerType && tx.category === oldName) {
+          tx.category = nextName;
+        }
+      });
+      state.editingCatIndex = null;
+      syncAllCategoryUI();
+      renderCategoriesManager();
+      showToast(`Renamed to "${nextName}"`);
+    };
+
+    window.deleteCategory = (idx) => {
+      const list = state.catManagerType === 'income' ? getIncomeCategories() : getExpenseCategories();
+      if (list.length <= 1) {
+        showToast('Keep at least 1 category', 'error');
+        return;
+      }
+      const removed = list.splice(idx, 1)[0];
+      state.editingCatIndex = null;
+      syncAllCategoryUI();
+      renderCategoriesManager();
+      showToast(`Deleted "${removed}"`);
     };
 
     const openBalancesModal = () => {
@@ -1274,9 +1495,16 @@
               sbi: Number(incoming.initialBalances?.sbi || 0),
               cash: Number(incoming.initialBalances?.cash || 0),
             },
-            transactions: incoming.transactions
+            transactions: incoming.transactions,
+            expenseCategories: Array.isArray(incoming.expenseCategories) && incoming.expenseCategories.length > 0
+              ? incoming.expenseCategories
+              : [...DEFAULT_EXPENSE_CATEGORIES],
+            incomeCategories: Array.isArray(incoming.incomeCategories) && incoming.incomeCategories.length > 0
+              ? incoming.incomeCategories
+              : [...DEFAULT_INCOME_CATEGORIES],
           };
           saveData();
+          populateSelects();
           render();
           showToast('Wallet backup restored!');
         } catch (err) {
@@ -1395,12 +1623,52 @@
 
     // Quick Log Box Handlers
     document.getElementById('qlType').addEventListener('change', () => {
-      document.getElementById('qlCategorySearch').value = '';
-      updateQuickLogCategories('');
+      updateQuickLogMode();
     });
     document.getElementById('qlCategorySearch').addEventListener('input', (e) => {
       updateQuickLogCategories(e.target.value);
     });
+    document.getElementById('openCategoriesModalBtn').addEventListener('click', () => {
+      const t = document.getElementById('qlType').value;
+      openCategoriesModal(t === 'income' ? 'income' : 'expense');
+    });
+    document.getElementById('modalManageCategoriesBtn').addEventListener('click', () => {
+      openCategoriesModal(state.txModalType === 'income' ? 'income' : 'expense');
+    });
+
+    // Manage Categories Modal Listeners
+    document.getElementById('closeCategoriesModalBtn').addEventListener('click', () => toggleModal('categoriesModal', false));
+    document.getElementById('doneCategoriesModalBtn').addEventListener('click', () => toggleModal('categoriesModal', false));
+    document.getElementById('catMgrExpenseTab').addEventListener('click', () => setCategoryManagerTab('expense'));
+    document.getElementById('catMgrIncomeTab').addEventListener('click', () => setCategoryManagerTab('income'));
+    document.getElementById('addCategoryForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('newCategoryInput');
+      const name = inp.value.trim();
+      if (!name) return;
+      const list = state.catManagerType === 'income' ? getIncomeCategories() : getExpenseCategories();
+      if (list.some(c => c.toLowerCase() === name.toLowerCase())) {
+        showToast('Category already exists', 'error');
+        return;
+      }
+      list.unshift(name);
+      inp.value = '';
+      syncAllCategoryUI();
+      renderCategoriesManager();
+      showToast(`Added "${name}"`);
+    });
+    document.getElementById('resetDefaultCategoriesBtn').addEventListener('click', () => {
+      if (state.catManagerType === 'income') {
+        state.data.incomeCategories = [...DEFAULT_INCOME_CATEGORIES];
+      } else {
+        state.data.expenseCategories = [...DEFAULT_EXPENSE_CATEGORIES];
+      }
+      state.editingCatIndex = null;
+      syncAllCategoryUI();
+      renderCategoriesManager();
+      showToast(`Reset ${state.catManagerType} categories to default`);
+    });
+
     document.getElementById('quickLogForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const chosenDate = document.getElementById('qlDate').value;
@@ -1411,9 +1679,35 @@
       const type = document.getElementById('qlType').value;
       const amount = parseFloat(document.getElementById('qlAmount').value);
       const accountId = document.getElementById('qlAccount').value;
-      const category = document.getElementById('qlCategory').value;
       const note = (document.getElementById('qlNote').value || '').trim();
 
+      if (type === 'transfer') {
+        const toAccountId = document.getElementById('qlToAccount').value;
+        if (accountId === toAccountId) {
+          showToast('Choose two different accounts for transfer', 'error');
+          return;
+        }
+        state.data.transactions.push({
+          id: `tr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          type: 'transfer',
+          amount,
+          date: chosenDate,
+          time: getISTTimeStr(),
+          createdAt: Date.now(),
+          accountId,
+          toAccountId,
+          category: 'Account Transfer',
+          note: note || `Transfer to ${ACCOUNT_MAP[toAccountId].short}`,
+        });
+        saveData();
+        document.getElementById('qlAmount').value = '';
+        document.getElementById('qlNote').value = '';
+        render();
+        showToast('Transfer logged!');
+        return;
+      }
+
+      const category = document.getElementById('qlCategory').value;
       state.data.transactions.push({
         id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         type,
@@ -1519,9 +1813,12 @@
         initialized: false,
         initialBalances: { union: 0, kotak: 0, sbi: 0, cash: 0 },
         transactions: [],
+        expenseCategories: [...DEFAULT_EXPENSE_CATEGORIES],
+        incomeCategories: [...DEFAULT_INCOME_CATEGORIES],
       };
       state.selectedDate = null;
       saveData();
+      populateSelects();
       toggleModal('resetModal', false);
       render();
       openBalancesModal();
@@ -1587,8 +1884,8 @@
 
     // Boot
     initTheme();
-    populateSelects();
     loadData();
+    populateSelects();
     render();
     updateISTClock();
     setInterval(updateISTClock, 1000);
