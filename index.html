@@ -1,20 +1,44 @@
 <!DOCTYPE html>
-<html lang="en" class="light">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aj Wallet — Personal Finance & Habit Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Aj Wallet — Personal Finance &amp; Habit Tracker</title>
+
+  <!-- PWA / Home Screen & PWABuilder Meta Tags (Host AJ.png, manifest.json & sw.js in the same folder) -->
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="Aj Wallet — Personal Finance, Expense & Habit Tracker synced with IST." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aj Wallet" />
+  <link rel="icon" type="image/png" href="AJ.png" />
+  <link rel="apple-touch-icon" href="AJ.png" />
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Tailwind CSS & Lucide Icons -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            aj: {
+              red: '#E11D2E',
+            }
+          },
           boxShadow: {
             soft: '0 2px 15px -3px rgba(0, 0, 0, 0.06), 0 4px 6px -2px rgba(0, 0, 0, 0.03)',
           }
@@ -22,11 +46,25 @@
       }
     };
   </script>
+
   <style>
+    html, body {
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(115, 115, 115, 0.4); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(115, 115, 115, 0.7); }
+
+    /* Signature radial red gradient glow for Habit Streak card */
+    .streak-glow-card {
+      background: radial-gradient(circle at 92% 95%, rgba(220, 38, 38, 0.68) 0%, rgba(127, 29, 29, 0.36) 35%, #111111 76%);
+    }
+    html:not(.dark) .streak-glow-card {
+      background: radial-gradient(circle at 92% 95%, rgba(220, 38, 38, 0.24) 0%, rgba(254, 226, 226, 0.65) 42%, #FFFFFF 82%);
+    }
 
     .heatmap-cell {
       transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s ease;
@@ -38,11 +76,10 @@
     .heatmap-cell:active:not(:disabled) {
       transform: scale(0.95);
     }
+    /* Red border on selected date cell (both light & dark modes) */
     .heatmap-cell.selected {
-      box-shadow: 0 0 0 2.5px #111827;
-    }
-    .dark .heatmap-cell.selected {
-      box-shadow: 0 0 0 2.5px #ef4444;
+      box-shadow: 0 0 0 2.5px #E11D2E;
+      border-color: #E11D2E !important;
     }
   </style>
 </head>
@@ -53,49 +90,63 @@
 
   <!-- Header -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-neutral-950/90 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
-      <!-- Brand -->
-      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-red-600 flex items-center justify-center text-white shadow-sm font-bold text-base sm:text-lg shrink-0">
-          ₹
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1.5 sm:gap-2">
+      <!-- Brand + AJ Logo + Live IST Clock -->
+      <div class="flex items-center gap-2 min-w-0 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-white dark:bg-[#141414] border border-aj-red/80 flex items-center justify-center shadow-sm overflow-hidden shrink-0">
+          <img src="AJ.png" alt="AJ" class="w-7 h-7 object-contain" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
+          <span class="hidden text-base font-extrabold text-aj-red">₹</span>
         </div>
         <div class="leading-tight min-w-0">
-          <h1 class="text-sm sm:text-lg font-extrabold tracking-tight truncate">Aj Wallet</h1>
-          <p class="text-[10px] sm:text-[11px] text-neutral-500 dark:text-neutral-400 font-medium hidden sm:block">Income, Expense & Habit Tracker</p>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Aj Wallet</h1>
+          <p id="live-ist-clock" class="font-mono text-[9.5px] sm:text-[11px] font-medium text-aj-red tracking-tight whitespace-nowrap">IST • --:--:-- --</p>
         </div>
       </div>
 
       <!-- Month Selector & Actions -->
-      <div class="flex items-center gap-1.5 sm:gap-2">
+      <div class="flex items-center gap-1 sm:gap-1.5">
         <div class="flex items-center bg-neutral-100 dark:bg-neutral-900 rounded-xl p-0.5 sm:p-1 border border-neutral-200 dark:border-neutral-800">
-          <button id="prevMonthBtn" title="Previous Month" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition">
+          <button id="prevMonthBtn" title="Previous Month" class="p-1 sm:p-1.5 rounded-lg hover:bg-white dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition">
             <i data-lucide="chevron-left" class="w-4 h-4"></i>
           </button>
-          <span id="currentMonthLabel" class="px-1.5 sm:px-3 text-[11px] sm:text-sm font-semibold min-w-[84px] sm:min-w-[125px] text-center">Dec 2026</span>
-          <button id="nextMonthBtn" title="Next Month" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition disabled:opacity-30 disabled:cursor-not-allowed">
+          <span id="currentMonthLabel" class="px-1 sm:px-2.5 text-[11px] sm:text-sm font-semibold min-w-[72px] sm:min-w-[110px] text-center whitespace-nowrap">Dec 2026</span>
+          <button id="nextMonthBtn" title="Next Month" class="p-1 sm:p-1.5 rounded-lg hover:bg-white dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition disabled:opacity-30 disabled:cursor-not-allowed">
             <i data-lucide="chevron-right" class="w-4 h-4"></i>
           </button>
         </div>
 
+        <!-- Always-Visible Backup JSON -->
+        <button id="headerBackupBtn" title="Backup JSON (IST)" class="h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800 flex items-center gap-1 transition">
+          <i data-lucide="hard-drive-download" class="w-4 h-4 text-aj-red"></i>
+          <span class="hidden lg:inline text-xs font-semibold">Backup</span>
+        </button>
+
+        <!-- Always-Visible Upload / Restore JSON -->
+        <label for="headerUploadInput" title="Upload / Restore JSON" class="h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800 flex items-center gap-1 cursor-pointer transition">
+          <i data-lucide="upload" class="w-4 h-4 text-aj-red"></i>
+          <span class="hidden lg:inline text-xs font-semibold">Upload</span>
+        </label>
+        <input id="headerUploadInput" type="file" accept="application/json" class="hidden" />
+
         <!-- Edit Balances / View Accounts -->
-        <button id="openBalanceBtn" title="Accounts & Opening Balances" class="p-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition border border-neutral-200 dark:border-neutral-800">
+        <button id="openBalanceBtn" title="Accounts & Opening Balances" class="hidden sm:flex p-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition border border-neutral-200 dark:border-neutral-800">
           <i data-lucide="landmark" class="w-4 h-4"></i>
         </button>
 
         <!-- Theme Toggle -->
-        <button id="themeToggleBtn" title="Toggle Theme" class="p-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition border border-neutral-200 dark:border-neutral-800">
+        <button id="themeToggleBtn" title="Toggle Theme" class="p-1.5 sm:p-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition border border-neutral-200 dark:border-neutral-800">
           <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
           <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
         </button>
 
         <!-- Desktop Transfer Button -->
-        <button id="headerTransferBtn" title="Transfer Between Accounts" class="hidden sm:flex items-center gap-1.5 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-neutral-900 dark:text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-neutral-200 dark:border-neutral-800 transition">
+        <button id="headerTransferBtn" title="Transfer Between Accounts" class="hidden md:flex items-center gap-1.5 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-neutral-900 dark:text-white px-3 py-2 rounded-xl text-xs font-semibold border border-neutral-200 dark:border-neutral-800 transition">
           <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
           <span>Transfer</span>
         </button>
 
         <!-- Desktop Primary Add Button -->
-        <button id="openAddModalBtn" class="hidden sm:flex items-center gap-1.5 bg-red-600 hover:bg-red-700 active:scale-95 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition">
+        <button id="openAddModalBtn" class="hidden sm:flex items-center gap-1.5 bg-aj-red hover:bg-red-700 active:scale-95 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Add Entry</span>
         </button>
@@ -116,18 +167,18 @@
           </span>
         </div>
         <div id="metricMonthIncome" class="text-lg sm:text-2xl font-extrabold tracking-tight text-neutral-950 dark:text-white">₹0</div>
-        <p class="text-[10px] sm:text-[11px] text-neutral-400 mt-0.5">This month</p>
+        <p class="text-[10px] sm:text-[11px] text-neutral-400 mt-0.5">This month (IST)</p>
       </div>
 
       <div class="bg-white dark:bg-neutral-950 rounded-2xl p-3.5 sm:p-5 border border-neutral-200 dark:border-neutral-800 shadow-soft">
         <div class="flex items-center justify-between mb-2">
           <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Expense</span>
-          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-500 flex items-center justify-center">
+          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-red-50 dark:bg-red-500/10 text-aj-red flex items-center justify-center">
             <i data-lucide="trending-down" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
           </span>
         </div>
-        <div id="metricMonthExpense" class="text-lg sm:text-2xl font-extrabold tracking-tight text-red-600 dark:text-red-500">₹0</div>
-        <p class="text-[10px] sm:text-[11px] text-neutral-400 mt-0.5">This month</p>
+        <div id="metricMonthExpense" class="text-lg sm:text-2xl font-extrabold tracking-tight text-aj-red">₹0</div>
+        <p class="text-[10px] sm:text-[11px] text-neutral-400 mt-0.5">This month (IST)</p>
       </div>
 
       <div class="bg-white dark:bg-neutral-950 rounded-2xl p-3.5 sm:p-5 border border-neutral-200 dark:border-neutral-800 shadow-soft">
@@ -141,24 +192,88 @@
         <p class="text-[10px] sm:text-[11px] text-neutral-400 mt-0.5">Income − Expense</p>
       </div>
 
-      <div class="bg-gradient-to-br from-neutral-950 via-neutral-900 to-red-700 rounded-2xl p-3.5 sm:p-5 text-white shadow-soft">
+      <div class="streak-glow-card rounded-2xl p-3.5 sm:p-5 border border-red-500/25 dark:border-red-900/40 shadow-soft">
         <div class="flex items-center justify-between mb-2">
-          <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-neutral-200">Habit Streak</span>
-          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/15 flex items-center justify-center text-sm sm:text-base">🔥</span>
+          <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-neutral-700 dark:text-neutral-300">Habit Streak</span>
+          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/80 dark:bg-black/40 border border-red-500/30 flex items-center justify-center text-sm sm:text-base">🔥</span>
         </div>
         <div class="flex items-baseline gap-1">
           <span id="metricStreak" class="text-lg sm:text-2xl font-extrabold tracking-tight">0</span>
-          <span class="text-[11px] sm:text-sm font-medium text-red-100">days</span>
+          <span class="text-[11px] sm:text-sm font-medium text-neutral-500 dark:text-neutral-300">days</span>
         </div>
-        <p class="text-[10px] sm:text-[11px] text-red-100 mt-0.5">Daily logging streak</p>
+        <p class="text-[10px] sm:text-[11px] text-neutral-600 dark:text-neutral-300/80 mt-0.5">Daily logging streak</p>
       </div>
+    </section>
+
+    <!-- 1.5 QUICK LOG BOX (Always Visible) -->
+    <section class="bg-white dark:bg-neutral-950 rounded-2xl p-4 sm:p-5 border border-neutral-200 dark:border-neutral-800 shadow-soft">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-aj-red"></span>
+          <h2 class="text-sm sm:text-base font-bold tracking-tight">Quick Log Box</h2>
+          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-900 text-neutral-500 dark:text-neutral-400">IST</span>
+        </div>
+        <button id="qlTransferBtn" type="button" class="text-[11px] font-semibold text-aj-red hover:underline flex items-center gap-1">
+          <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> Transfer Between Accounts
+        </button>
+      </div>
+
+      <form id="quickLogForm" class="space-y-3">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 items-end">
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1">Type</label>
+            <select id="qlType" class="w-full px-2.5 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-xs font-bold">
+              <option value="expense">Expense (−)</option>
+              <option value="income">Income (+)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1">Amount (₹)</label>
+            <input id="qlAmount" type="number" min="0.01" step="0.01" required placeholder="e.g. 150" class="w-full px-3 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-xs font-bold" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1">Account</label>
+            <select id="qlAccount" class="w-full px-2.5 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-xs font-medium"></select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1">Date (IST)</label>
+            <input id="qlDate" type="date" max="2027-12-31" required class="w-full px-2.5 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-xs" />
+          </div>
+
+          <div class="col-span-2 sm:col-span-2 lg:col-span-1 flex gap-2">
+            <input id="qlNote" type="text" maxlength="80" placeholder="Note (optional)" class="flex-1 px-3 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-xs" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-aj-red hover:bg-red-700 active:scale-95 text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 transition shrink-0">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Log
+            </button>
+          </div>
+        </div>
+
+        <!-- Tappable Category Pill Buttons -->
+        <div class="space-y-2 pt-1 border-t border-neutral-100 dark:border-neutral-800/80">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <label class="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Category</label>
+              <span id="qlSelectedCategoryLabel" class="text-[11px] font-bold text-aj-red"></span>
+            </div>
+            <div class="relative w-44 sm:w-52">
+              <i data-lucide="search" class="w-3 h-3 text-neutral-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+              <input id="qlCategorySearch" type="text" placeholder="Filter categories..." autocomplete="off" class="w-full pl-7 pr-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-[11px] font-medium" />
+            </div>
+          </div>
+          <input type="hidden" id="qlCategory" required />
+          <div id="qlCategoryButtons" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto py-0.5"></div>
+        </div>
+      </form>
     </section>
 
     <!-- 2. HEATMAP & CATEGORY BREAKDOWN -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
       <!-- Heatmap Calendar -->
       <div class="lg:col-span-7 bg-white dark:bg-neutral-950 rounded-2xl p-4 sm:p-6 border border-neutral-200 dark:border-neutral-800 shadow-soft flex flex-col">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
           <div>
             <h2 class="text-sm sm:text-base font-bold tracking-tight flex items-center gap-2">
               Daily Activity Heatmap
@@ -166,10 +281,14 @@
             </h2>
             <p class="text-[11px] sm:text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">Tap any date (up to Dec 31, 2027) to log an entry directly.</p>
           </div>
-          <div class="flex items-center gap-2.5 text-[10px] sm:text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-600"></span>Logged</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-neutral-200 dark:bg-neutral-800"></span>No Entry</span>
-          </div>
+          <button id="jumpTodayBtn" class="px-3 py-1 text-xs font-semibold rounded-full bg-aj-red/15 text-aj-red border border-aj-red/30 hover:bg-aj-red hover:text-white transition shrink-0">Today (IST)</button>
+        </div>
+
+        <!-- Legend matching Aj Habit -->
+        <div class="flex flex-wrap items-center gap-4 mb-4 text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-aj-red inline-block"></span> Logged</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-transparent border border-neutral-400 dark:border-neutral-500 inline-block"></span> Empty</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-[4px] border-2 border-aj-red inline-block"></span> Selected</span>
         </div>
 
         <div class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-2 text-center text-[10px] sm:text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
@@ -182,7 +301,7 @@
         <div id="dayFilterBar" class="hidden mt-4 pt-3 border-t border-neutral-100 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="text-neutral-600 dark:text-neutral-300">Viewing: <strong id="selectedDateText"></strong></span>
           <div class="flex items-center gap-3">
-            <button id="addForSelectedDayBtn" class="text-red-600 dark:text-red-500 font-semibold hover:underline flex items-center gap-1">
+            <button id="addForSelectedDayBtn" class="text-aj-red font-semibold hover:underline flex items-center gap-1">
               <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add Entry
             </button>
             <button id="clearDayFilterBtn" class="text-neutral-900 dark:text-white font-semibold hover:underline">Show All Month</button>
@@ -198,7 +317,7 @@
             <p class="text-[11px] sm:text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">Monthly distribution</p>
           </div>
           <div class="flex bg-neutral-100 dark:bg-neutral-900 p-1 rounded-xl text-[11px] font-semibold">
-            <button id="breakdownExpenseBtn" class="px-2.5 py-1 rounded-lg bg-white dark:bg-neutral-800 text-red-600 dark:text-red-500 shadow-sm transition">Expense</button>
+            <button id="breakdownExpenseBtn" class="px-2.5 py-1 rounded-lg bg-white dark:bg-neutral-800 text-aj-red shadow-sm transition">Expense</button>
             <button id="breakdownIncomeBtn" class="px-2.5 py-1 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition">Income</button>
           </div>
         </div>
@@ -219,16 +338,16 @@
           <!-- Search -->
           <div class="relative flex-1 sm:flex-none">
             <i data-lucide="search" class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="searchInput" type="text" placeholder="Search note..." class="w-full sm:w-44 pl-9 pr-3 py-1.5 text-xs sm:text-sm rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-transparent focus:border-red-500 focus:bg-white dark:focus:bg-neutral-950 outline-none transition" />
+            <input id="searchInput" type="text" placeholder="Search note..." class="w-full sm:w-44 pl-9 pr-3 py-1.5 text-xs sm:text-sm rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-transparent focus:border-aj-red focus:bg-white dark:focus:bg-neutral-950 outline-none transition" />
           </div>
 
           <!-- Account Filter -->
-          <select id="accountFilter" class="px-2.5 py-1.5 text-xs rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-transparent focus:border-red-500 outline-none font-medium">
+          <select id="accountFilter" class="px-2.5 py-1.5 text-xs rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-transparent focus:border-aj-red outline-none font-medium">
             <option value="ALL">All Accounts</option>
           </select>
 
           <!-- Type Filter -->
-          <select id="typeFilter" class="px-2.5 py-1.5 text-xs rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-transparent focus:border-red-500 outline-none font-medium">
+          <select id="typeFilter" class="px-2.5 py-1.5 text-xs rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-transparent focus:border-aj-red outline-none font-medium">
             <option value="ALL">All Types</option>
             <option value="expense">Expense</option>
             <option value="income">Income</option>
@@ -236,7 +355,7 @@
           </select>
 
           <!-- Category Filter -->
-          <select id="categoryFilter" class="px-2.5 py-1.5 text-xs rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-transparent focus:border-red-500 outline-none font-medium max-w-[160px]">
+          <select id="categoryFilter" class="px-2.5 py-1.5 text-xs rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-transparent focus:border-aj-red outline-none font-medium max-w-[160px]">
             <option value="ALL">All Categories</option>
           </select>
 
@@ -246,7 +365,7 @@
           </button>
 
           <!-- Reset All -->
-          <button id="openResetModalBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 text-red-600 dark:text-red-500 transition">
+          <button id="openResetModalBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 text-aj-red transition">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Reset
           </button>
         </div>
@@ -255,8 +374,25 @@
       <div id="transactionListContainer" class="divide-y divide-neutral-100 dark:divide-neutral-800 max-h-[500px] overflow-y-auto"></div>
     </section>
 
+    <!-- 4. BACKUP, UPLOAD & STORAGE CARD -->
+    <section class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 shadow-soft flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h3 class="font-bold text-sm">Backup, Upload &amp; Storage (IST)</h3>
+        <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">Download a JSON backup of your balances &amp; transactions, or upload a backup file anytime.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="footerBackupBtn" class="px-4 py-2 text-xs font-semibold rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black hover:opacity-90 transition">
+          Backup JSON
+        </button>
+        <label for="footerUploadInput" class="px-4 py-2 text-xs font-semibold rounded-xl border border-neutral-300 dark:border-neutral-700 hover:border-aj-red cursor-pointer transition">
+          Upload / Restore
+        </label>
+        <input id="footerUploadInput" type="file" accept="application/json" class="hidden" />
+      </div>
+    </section>
+
     <footer class="text-center text-xs text-neutral-400 dark:text-neutral-600 pb-4">
-      Aj Wallet stores all balances and transactions privately in your browser (<span class="font-mono">localStorage</span>).
+      Aj Wallet stores all balances and transactions privately in your browser (<span class="font-mono">localStorage</span>) • Synced to IST (<span class="font-mono">Asia/Kolkata</span>).
     </footer>
   </main>
 
@@ -266,7 +402,7 @@
       <i data-lucide="landmark" class="w-5 h-5"></i>
       <span>Balances</span>
     </button>
-    <button id="mobileAddBtn" class="flex items-center gap-1.5 bg-red-600 active:scale-95 text-white px-5 py-2.5 rounded-2xl text-xs font-bold shadow-md transition">
+    <button id="mobileAddBtn" class="flex items-center gap-1.5 bg-aj-red active:scale-95 text-white px-5 py-2.5 rounded-2xl text-xs font-bold shadow-md transition">
       <i data-lucide="plus" class="w-4 h-4"></i>
       <span>Add Entry</span>
     </button>
@@ -283,7 +419,7 @@
     <div class="bg-white dark:bg-neutral-950 rounded-2xl w-full max-w-md border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden">
       <div class="px-6 py-4 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold">Accounts & Opening Balances</h3>
+          <h3 class="text-base font-bold">Accounts &amp; Opening Balances</h3>
           <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Live balance shown above each starting balance (₹)</p>
         </div>
         <button id="closeBalancesModalBtn" class="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-400">
@@ -291,7 +427,7 @@
         </button>
       </div>
       <form id="balancesForm" class="p-6 space-y-4">
-        <div id="liveNetWorthBanner" class="bg-neutral-950 dark:bg-red-600 text-white rounded-xl px-4 py-3 flex items-center justify-between">
+        <div id="liveNetWorthBanner" class="bg-neutral-950 dark:bg-aj-red text-white rounded-xl px-4 py-3 flex items-center justify-between">
           <span class="text-xs font-semibold text-neutral-300 dark:text-red-100">Total Net Worth</span>
           <span id="modalNetWorthValue" class="text-lg font-extrabold">₹0</span>
         </div>
@@ -303,7 +439,7 @@
           </div>
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 font-bold text-sm">₹</span>
-            <input id="bal_union" type="number" step="0.01" placeholder="0" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-red-500 outline-none text-sm font-bold" />
+            <input id="bal_union" type="number" step="0.01" placeholder="0" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-sm font-bold" />
           </div>
         </div>
         <div>
@@ -313,7 +449,7 @@
           </div>
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 font-bold text-sm">₹</span>
-            <input id="bal_kotak" type="number" step="0.01" placeholder="0" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-red-500 outline-none text-sm font-bold" />
+            <input id="bal_kotak" type="number" step="0.01" placeholder="0" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-sm font-bold" />
           </div>
         </div>
         <div>
@@ -323,7 +459,7 @@
           </div>
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 font-bold text-sm">₹</span>
-            <input id="bal_sbi" type="number" step="0.01" placeholder="0" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-red-500 outline-none text-sm font-bold" />
+            <input id="bal_sbi" type="number" step="0.01" placeholder="0" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-sm font-bold" />
           </div>
         </div>
         <div>
@@ -333,12 +469,12 @@
           </div>
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 font-bold text-sm">₹</span>
-            <input id="bal_cash" type="number" step="0.01" placeholder="0" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-red-500 outline-none text-sm font-bold" />
+            <input id="bal_cash" type="number" step="0.01" placeholder="0" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-sm font-bold" />
           </div>
         </div>
         <div class="pt-2 flex flex-col sm:flex-row gap-2 justify-end">
           <button type="button" id="skipBalancesBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition">Skip / Start with ₹0</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm transition">Save Balances</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-aj-red hover:bg-red-700 text-white shadow-sm transition">Save Balances</button>
         </div>
       </form>
     </div>
@@ -357,7 +493,7 @@
       <form id="txForm" class="p-5 space-y-4 overflow-y-auto">
         <!-- Type Switcher -->
         <div class="grid grid-cols-3 gap-1.5 p-1 bg-neutral-100 dark:bg-neutral-900 rounded-xl">
-          <button type="button" id="typeExpenseTab" class="py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-neutral-950 text-red-600 dark:text-red-500 shadow-sm">
+          <button type="button" id="typeExpenseTab" class="py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-neutral-950 text-aj-red shadow-sm">
             Expense (−)
           </button>
           <button type="button" id="typeIncomeTab" class="py-2 rounded-lg text-xs font-bold transition text-neutral-500 dark:text-neutral-400">
@@ -372,18 +508,18 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-neutral-600 dark:text-neutral-300 mb-1.5">Amount (₹)</label>
-            <input id="txAmount" type="number" min="0.01" step="0.01" required placeholder="e.g. 250" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-red-500 outline-none text-sm font-bold" />
+            <input id="txAmount" type="number" min="0.01" step="0.01" required placeholder="e.g. 250" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-sm font-bold" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-neutral-600 dark:text-neutral-300 mb-1.5">Date</label>
-            <input id="txDate" type="date" max="2027-12-31" required class="w-full px-3 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-red-500 outline-none text-sm" />
+            <label class="block text-xs font-semibold text-neutral-600 dark:text-neutral-300 mb-1.5">Date (IST)</label>
+            <input id="txDate" type="date" max="2027-12-31" required class="w-full px-3 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-sm" />
           </div>
         </div>
 
         <!-- Account (Expense / Income) -->
         <div id="txAccountGroup">
           <label class="block text-xs font-semibold text-neutral-600 dark:text-neutral-300 mb-1.5">Account</label>
-          <select id="txAccount" required class="w-full px-3 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-red-500 outline-none text-sm font-medium"></select>
+          <select id="txAccount" required class="w-full px-3 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-sm font-medium"></select>
         </div>
 
         <!-- From / To Accounts (Transfer Mode) -->
@@ -391,25 +527,25 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-neutral-600 dark:text-neutral-300 mb-1.5">From Account</label>
-              <select id="txFromAccount" class="w-full px-3 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-red-500 outline-none text-xs font-medium"></select>
+              <select id="txFromAccount" class="w-full px-3 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-xs font-medium"></select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-neutral-600 dark:text-neutral-300 mb-1.5">To Account</label>
-              <select id="txToAccount" class="w-full px-3 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-red-500 outline-none text-xs font-medium"></select>
+              <select id="txToAccount" class="w-full px-3 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-xs font-medium"></select>
             </div>
           </div>
-          <p id="txTransferError" class="hidden text-[11px] font-semibold text-red-600 dark:text-red-500">Please select two different accounts for a transfer.</p>
+          <p id="txTransferError" class="hidden text-[11px] font-semibold text-aj-red">Please select two different accounts for a transfer.</p>
         </div>
 
         <!-- Category (Searchable Tappable Pill Buttons) -->
         <div id="txCategoryGroup" class="space-y-2">
           <div class="flex items-center justify-between">
             <label class="block text-xs font-semibold text-neutral-600 dark:text-neutral-300">Category</label>
-            <span id="selectedCategoryLabel" class="text-[11px] font-bold text-red-600 dark:text-red-500 truncate max-w-[60%]"></span>
+            <span id="selectedCategoryLabel" class="text-[11px] font-bold text-aj-red truncate max-w-[60%]"></span>
           </div>
           <div class="relative">
             <i data-lucide="search" class="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="txCategorySearch" type="text" placeholder="Filter categories..." autocomplete="off" class="w-full pl-8 pr-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-red-500 outline-none text-xs font-medium" />
+            <input id="txCategorySearch" type="text" placeholder="Filter categories..." autocomplete="off" class="w-full pl-8 pr-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-xs font-medium" />
           </div>
           <input type="hidden" id="txCategory" required />
           <div id="txCategoryButtons" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-1"></div>
@@ -418,12 +554,12 @@
         <!-- Note -->
         <div>
           <label class="block text-xs font-semibold text-neutral-600 dark:text-neutral-300 mb-1.5">Short Note (optional)</label>
-          <input id="txNote" type="text" maxlength="80" placeholder="e.g. Petrol, Groceries, Salary..." class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-red-500 outline-none text-sm" />
+          <input id="txNote" type="text" maxlength="80" placeholder="e.g. Petrol, Groceries, Salary..." class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 focus:border-aj-red outline-none text-sm" />
         </div>
 
         <div class="pt-2 flex justify-end gap-2">
           <button type="button" id="cancelTxModalBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm transition">Save Entry</button>
+          <button type="submit" id="txSubmitBtn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-aj-red hover:bg-red-700 text-white shadow-sm transition">Save Entry</button>
         </div>
       </form>
     </div>
@@ -432,7 +568,7 @@
   <!-- 3. RESET ALL DATA MODAL -->
   <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-neutral-950 rounded-2xl w-full max-w-sm border border-neutral-200 dark:border-neutral-800 shadow-2xl p-6 space-y-4">
-      <div class="w-11 h-11 rounded-2xl bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-500 flex items-center justify-center">
+      <div class="w-11 h-11 rounded-2xl bg-red-50 dark:bg-red-500/10 text-aj-red flex items-center justify-center">
         <i data-lucide="alert-triangle" class="w-6 h-6"></i>
       </div>
       <div>
@@ -441,7 +577,7 @@
       </div>
       <div class="flex flex-col gap-2 pt-1">
         <button id="clearTxOnlyBtn" class="w-full px-4 py-2 rounded-xl text-xs font-semibold bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-neutral-900 dark:text-white transition">Clear Transactions Only (Keep Balances)</button>
-        <button id="clearEverythingBtn" class="w-full px-4 py-2 rounded-xl text-xs font-semibold bg-red-600 hover:bg-red-700 text-white transition">Reset Everything & Re-enter Balances</button>
+        <button id="clearEverythingBtn" class="w-full px-4 py-2 rounded-xl text-xs font-semibold bg-aj-red hover:bg-red-700 text-white transition">Reset Everything &amp; Re-enter Balances</button>
         <button id="cancelResetBtn" class="w-full px-4 py-2 rounded-xl text-xs font-semibold bg-neutral-50 hover:bg-neutral-100 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 transition">Cancel</button>
       </div>
     </div>
@@ -449,13 +585,44 @@
 
   <script>
     // =========================================================================
-    // 1. CONSTANTS
+    // 1. CONSTANTS & IST TIMEZONE HELPERS
     // =========================================================================
-    const STORE_KEY = 'rupeehabit_v2_data'; // Kept so existing localStorage data carries over seamlessly
+    const STORE_KEY = 'rupeehabit_v2_data'; // Preserves existing saved data
     const THEME_KEY = 'ajwallet_theme';
     const MAX_YEAR = 2027;
     const MAX_MONTH = 11; // December (0-indexed)
     const MAX_DATE_STR = '2027-12-31';
+
+    // Always get the exact current date in Indian Standard Time (Asia/Kolkata)
+    function getISTToday() {
+      const istString = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      const [y, m, d] = istString.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    // Get formatted current IST time (e.g. "04:40 PM")
+    function getISTTimeStr() {
+      return new Date().toLocaleTimeString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      }).toUpperCase();
+    }
+
+    // Update live IST clock ticker in the header
+    function updateISTClock() {
+      const el = document.getElementById('live-ist-clock');
+      if (!el) return;
+      const nowIST = new Date().toLocaleTimeString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      });
+      el.textContent = `IST • ${nowIST.toUpperCase()}`;
+    }
 
     const ACCOUNTS = [
       { id: 'union', name: 'Personal (Union Bank)', short: 'Union Bank' },
@@ -466,58 +633,43 @@
     const ACCOUNT_MAP = Object.fromEntries(ACCOUNTS.map(a => [a.id, a]));
 
     const INCOME_CATEGORIES = [
-      'Salary',
-      'Freelancing',
-      'Affiliate Income',
-      'Business Income',
-      'Sponsorships',
-      'Cashback & Rewards',
-      'Refunds',
-      'Interest Income',
-      'Gifts / Grants',
-      'Deepuuu',
-      'Loans',
+      'Salary', 'Freelancing', 'Affiliate Income', 'Business Income',
+      'Sponsorships', 'Cashback & Rewards', 'Refunds', 'Interest Income',
+      'Gifts / Grants', 'Deepuuu', 'Loans',
     ];
 
     const EXPENSE_CATEGORIES = [
-      'Household Groceries',
-      'My Diet',
-      'Junk / Outside Food',
-      'Personal Care',
-      'Entertainment',
-      'Shopping',
-      'Travel & Trips',
-      'College Fees / Sem Fees',
-      'Books & Stationery',
-      'Courses / Certifications',
-      'Exam Fees',
-      'Fuel',
-      'Public Transport',
-      'Vehicle Maintenance',
-      'Mobile Recharge',
-      'Subscriptions',
-      'Fitness',
-      'Health Supplements',
-      'Medical Expenses',
-      'Business Investment',
-      'EMI & Loans',
-      'Bank Charges',
-      'Insurance',
-      'Investments',
-      'Donations',
-      'Miscellaneous',
+      'Household Groceries', 'My Diet', 'Junk / Outside Food', 'Personal Care',
+      'Entertainment', 'Shopping', 'Travel & Trips', 'College Fees / Sem Fees',
+      'Books & Stationery', 'Courses / Certifications', 'Exam Fees', 'Fuel',
+      'Public Transport', 'Vehicle Maintenance', 'Mobile Recharge', 'Subscriptions',
+      'Fitness', 'Health Supplements', 'Medical Expenses', 'Business Investment',
+      'EMI & Loans', 'Bank Charges', 'Insurance', 'Investments',
+      'Donations', 'Miscellaneous',
     ];
 
-    const PALETTE = ['#dc2626', '#171717', '#ef4444', '#404040', '#b91c1c', '#525252', '#991b1b', '#737373'];
+    const PALETTE = ['#E11D2E', '#171717', '#ef4444', '#404040', '#b91c1c', '#525252', '#991b1b', '#737373'];
 
     // =========================================================================
-    // 2. STATE
+    // 2. STATE (Initialized to IST)
     // =========================================================================
-    const today = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const toDateStr = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+
+    let TODAY_IST = getISTToday();
+    let lastISTKey = toDateStr(TODAY_IST.getFullYear(), TODAY_IST.getMonth(), TODAY_IST.getDate());
+
+    const todayStr = () => {
+      const t = getISTToday();
+      const s = toDateStr(t.getFullYear(), t.getMonth(), t.getDate());
+      return s > MAX_DATE_STR ? MAX_DATE_STR : s;
+    };
+
     let state = {
-      viewYear: today.getFullYear() > MAX_YEAR ? MAX_YEAR : today.getFullYear(),
-      viewMonth: today.getFullYear() > MAX_YEAR ? MAX_MONTH : today.getMonth(),
+      viewYear: TODAY_IST.getFullYear() > MAX_YEAR ? MAX_YEAR : TODAY_IST.getFullYear(),
+      viewMonth: TODAY_IST.getFullYear() > MAX_YEAR ? MAX_MONTH : TODAY_IST.getMonth(),
       selectedDate: null,
+      editingTxId: null,
       breakdownType: 'expense',
       txModalType: 'expense',
       searchQuery: '',
@@ -540,18 +692,11 @@
       maximumFractionDigits: 0
     }).format(Math.round(num || 0));
 
-    const pad = (n) => String(n).padStart(2, '0');
-    const toDateStr = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
-    const todayStr = () => {
-      const s = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
-      return s > MAX_DATE_STR ? MAX_DATE_STR : s;
-    };
-
     const showToast = (msg, type = 'success') => {
       const container = document.getElementById('toastContainer');
       const el = document.createElement('div');
       const cls = type === 'error'
-        ? 'bg-red-600 text-white'
+        ? 'bg-aj-red text-white'
         : 'bg-neutral-950 dark:bg-white text-white dark:text-neutral-950';
       el.className = `px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg pointer-events-auto transition-all duration-300 translate-y-2 opacity-0 ${cls}`;
       el.textContent = msg;
@@ -573,7 +718,11 @@
     // 4. STORAGE
     // =========================================================================
     const saveData = () => {
-      localStorage.setItem(STORE_KEY, JSON.stringify(state.data));
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(state.data));
+      } catch (e) {
+        console.error('Failed to save data:', e);
+      }
     };
 
     const loadData = () => {
@@ -598,7 +747,7 @@
     };
 
     // =========================================================================
-    // 5. COMPUTATIONS
+    // 5. COMPUTATIONS (IST-Synced)
     // =========================================================================
     const computeAccountBalances = () => {
       const bal = { ...state.data.initialBalances };
@@ -621,11 +770,12 @@
       return state.data.transactions.filter(tx => tx.date.startsWith(prefix));
     };
 
-    // Logging-based Habit Streak: counts consecutive days with >= 1 entry
+    // Logging-based Habit Streak anchored to IST today
     const computeStreak = () => {
       const loggedDates = new Set(state.data.transactions.map(tx => tx.date));
       let streak = 0;
-      const cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const nowIST = getISTToday();
+      const cursor = new Date(nowIST.getFullYear(), nowIST.getMonth(), nowIST.getDate());
       const startStr = toDateStr(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
       // Allow streak to continue if user hasn't logged yet today but logged yesterday
       if (!loggedDates.has(startStr)) {
@@ -659,7 +809,7 @@
       const netEl = document.getElementById('metricNetFlow');
       netEl.textContent = (netFlow > 0 ? '+' : '') + formatINR(netFlow);
       netEl.className = `text-lg sm:text-2xl font-extrabold tracking-tight ${
-        netFlow < 0 ? 'text-red-600 dark:text-red-500' : 'text-neutral-950 dark:text-white'
+        netFlow < 0 ? 'text-aj-red' : 'text-neutral-950 dark:text-white'
       }`;
 
       document.getElementById('metricStreak').textContent = computeStreak();
@@ -692,30 +842,42 @@
         const hasEntry = count > 0;
         const isPastMax = dStr > MAX_DATE_STR;
         const isSelected = state.selectedDate === dStr;
+        const isToday = dStr === tStr;
 
         let colorCls = '';
         if (isPastMax) {
           colorCls = 'bg-neutral-100 dark:bg-neutral-900/40 text-neutral-300 dark:text-neutral-700 cursor-default';
         } else if (hasEntry) {
-          colorCls = 'bg-red-600 dark:bg-red-600 text-white shadow-sm';
+          colorCls = 'bg-aj-red text-white border border-red-400 shadow-sm';
+        } else if (isToday) {
+          colorCls = 'bg-neutral-100 dark:bg-neutral-900 text-neutral-900 dark:text-white border-2 border-aj-red';
         } else {
-          colorCls = 'bg-neutral-100 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-800';
+          colorCls = 'bg-neutral-100 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800';
         }
+
+        // Solid red dot ONLY on already logged dates; empty/hollow dot if not logged
+        const statusDot = isPastMax
+          ? ''
+          : hasEntry
+            ? `<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-aj-red ring-1 ring-white/90 dark:ring-neutral-950" title="Logged (${count})"></span>`
+            : `<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-transparent border border-neutral-400 dark:border-neutral-500" title="No entry yet"></span>`;
 
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.disabled = isPastMax;
         btn.className = `heatmap-cell relative aspect-square rounded-xl flex flex-col items-center justify-center p-1 select-none ${colorCls} ${isSelected ? 'selected' : ''}`;
-        btn.title = isPastMax ? dStr : `${dStr}: ${hasEntry ? `${count} entry(s)` : 'Tap to log entry'}`;
+        btn.title = isPastMax ? dStr : `${dStr}${isToday ? ' (Today IST)' : ''}: ${hasEntry ? `${count} entry(s)` : 'Tap to log entry'}`;
         btn.innerHTML = `
+          ${statusDot}
           <span class="text-[11px] sm:text-xs font-bold leading-none">${d}</span>
-          ${hasEntry ? `<span class="text-[9px] font-semibold opacity-90 mt-0.5 hidden sm:block">${count} logged</span>` : ''}
-          ${dStr === tStr ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${hasEntry ? 'bg-white' : 'bg-red-600'}"></span>` : ''}
+          ${hasEntry ? `<span class="text-[9px] font-mono opacity-90 mt-0.5">${count}</span>` : ''}
         `;
 
         if (!isPastMax) {
           btn.addEventListener('click', () => {
             state.selectedDate = dStr;
+            const qlDateEl = document.getElementById('qlDate');
+            if (qlDateEl) qlDateEl.value = dStr;
             render();
             openAddTxModal(dStr, 'expense');
           });
@@ -787,13 +949,17 @@
         if (state.categoryFilter !== 'ALL' && tx.category !== state.categoryFilter) return false;
         if (q) {
           const accName = ACCOUNT_MAP[tx.accountId]?.name || '';
-          const hay = `${tx.note || ''} ${tx.category} ${accName} ${tx.date}`.toLowerCase();
+          const hay = `${tx.note || ''} ${tx.category} ${accName} ${tx.date} ${tx.time || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      list.sort((a, b) => b.date.localeCompare(a.date));
+      list.sort((a, b) => {
+        const dateCmp = b.date.localeCompare(a.date);
+        if (dateCmp !== 0) return dateCmp;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
 
       if (list.length === 0) {
         container.innerHTML = `
@@ -810,15 +976,17 @@
         const isTrans = tx.type === 'transfer';
         const acc = ACCOUNT_MAP[tx.accountId]?.short || tx.accountId;
         const toAcc = tx.toAccountId ? (ACCOUNT_MAP[tx.toAccountId]?.short || tx.toAccountId) : '';
+        const accLabel = isTrans ? `${acc} → ${toAcc}` : isInc ? `To: ${acc}` : `From: ${acc}`;
+        const timeText = tx.time ? `${tx.time} IST` : '';
 
         const iconBg = isInc
           ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950'
           : isTrans
             ? 'bg-neutral-100 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200'
-            : 'bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-500';
+            : 'bg-red-50 text-aj-red dark:bg-red-500/15 dark:text-red-500';
 
         const iconName = isInc ? 'arrow-down-left' : isTrans ? 'arrow-left-right' : 'arrow-up-right';
-        const amtColor = isInc ? 'text-neutral-950 dark:text-white' : isTrans ? 'text-neutral-600 dark:text-neutral-400' : 'text-red-600 dark:text-red-500';
+        const amtColor = isInc ? 'text-neutral-950 dark:text-white' : isTrans ? 'text-neutral-600 dark:text-neutral-400' : 'text-aj-red';
         const sign = isInc ? '+' : isTrans ? '' : '−';
 
         return `
@@ -830,20 +998,23 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
                   <p class="text-sm font-semibold text-neutral-950 dark:text-white truncate">${tx.note || tx.category}</p>
-                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-900 text-neutral-500 dark:text-neutral-400">
-                    ${isTrans ? `${acc} → ${toAcc}` : acc}
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300">
+                    ${accLabel}
                   </span>
                 </div>
-                <div class="flex items-center gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  <span>${tx.date}</span>
+                <div class="flex items-center gap-1.5 flex-wrap text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+                  <span class="font-medium text-neutral-700 dark:text-neutral-300">${tx.category}</span>
                   <span>•</span>
-                  <span class="truncate">${tx.category}</span>
+                  <span class="font-mono">${tx.date}${timeText ? ` • ${timeText}` : ''}</span>
                 </div>
               </div>
             </div>
-            <div class="flex items-center gap-2.5 shrink-0">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <span class="text-sm sm:text-base font-bold ${amtColor}">${sign}${formatINR(tx.amount)}</span>
-              <button onclick="deleteTx('${tx.id}')" title="Delete" class="p-1.5 rounded-lg hover:bg-red-100 dark:hover:bg-red-500/20 text-neutral-400 hover:text-red-600 transition">
+              <button onclick="editTx('${tx.id}')" title="Edit" class="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              <button onclick="deleteTx('${tx.id}')" title="Delete" class="p-1.5 rounded-lg hover:bg-red-100 dark:hover:bg-red-500/20 text-neutral-400 hover:text-aj-red transition">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
@@ -855,16 +1026,59 @@
     // =========================================================================
     // 7. POPULATE SELECTS, CATEGORY PILLS & MODAL CONTROLS
     // =========================================================================
+    const updateQuickLogCategories = (query = '') => {
+      const type = document.getElementById('qlType').value;
+      const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      const q = query.trim().toLowerCase();
+      const filtered = q ? list.filter(c => c.toLowerCase().includes(q)) : list;
+      const container = document.getElementById('qlCategoryButtons');
+      const hiddenInput = document.getElementById('qlCategory');
+      const label = document.getElementById('qlSelectedCategoryLabel');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-xs text-neutral-400 py-1">No categories match "${query}".</p>`;
+        return;
+      }
+
+      if (!filtered.includes(hiddenInput.value)) {
+        hiddenInput.value = filtered[0];
+      }
+      label.textContent = hiddenInput.value;
+
+      container.innerHTML = filtered.map(c => {
+        const isSelected = c === hiddenInput.value;
+        const activeCls = type === 'income'
+          ? 'bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 border-neutral-950 dark:border-white shadow-sm'
+          : 'bg-aj-red text-white border-aj-red shadow-sm';
+        const idleCls = 'bg-neutral-100 dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 border-neutral-200 dark:border-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-800';
+        return `
+          <button type="button" data-ql-cat="${c.replace(/"/g, '&quot;')}" class="ql-cat-pill px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition active:scale-95 ${isSelected ? activeCls : idleCls}">
+            ${c}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.ql-cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          hiddenInput.value = btn.dataset.qlCat;
+          updateQuickLogCategories(document.getElementById('qlCategorySearch').value);
+        });
+      });
+    };
+
     const populateSelects = () => {
       const txAcc = document.getElementById('txAccount');
       const txFrom = document.getElementById('txFromAccount');
       const txTo = document.getElementById('txToAccount');
+      const qlAcc = document.getElementById('qlAccount');
       const accFilter = document.getElementById('accountFilter');
 
-      [txAcc, txFrom, txTo].forEach(sel => {
+      [txAcc, txFrom, txTo, qlAcc].forEach(sel => {
         sel.innerHTML = ACCOUNTS.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
       });
       txTo.value = 'cash';
+      updateQuickLogCategories();
+      document.getElementById('qlDate').value = todayStr();
 
       accFilter.innerHTML = `<option value="ALL">All Accounts</option>` +
         ACCOUNTS.map(a => `<option value="${a.id}">${a.short}</option>`).join('');
@@ -898,7 +1112,7 @@
         const isSelected = c === catSel.value;
         const activeCls = state.txModalType === 'income'
           ? 'bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 border-neutral-950 dark:border-white shadow-sm'
-          : 'bg-red-600 text-white border-red-600 shadow-sm';
+          : 'bg-aj-red text-white border-aj-red shadow-sm';
         const idleCls = 'bg-neutral-100 dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 border-neutral-200 dark:border-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-800';
         return `
           <button type="button" data-cat="${c.replace(/"/g, '&quot;')}" class="cat-pill px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition active:scale-95 ${isSelected ? activeCls : idleCls}">
@@ -934,7 +1148,7 @@
       document.getElementById('txCategorySearch').value = '';
 
       if (type === 'expense') {
-        expBtn.className = 'py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-neutral-950 text-red-600 dark:text-red-500 shadow-sm';
+        expBtn.className = 'py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-neutral-950 text-aj-red shadow-sm';
         accGroup.classList.remove('hidden');
         catGroup.classList.remove('hidden');
         trGroup.classList.add('hidden');
@@ -970,12 +1184,41 @@
     };
 
     const openAddTxModal = (dateOverride = null, initialType = 'expense') => {
+      state.editingTxId = null;
       document.getElementById('txForm').reset();
       document.getElementById('txModalTitle').textContent = initialType === 'transfer' ? 'Transfer Between Accounts' : 'Add Entry';
+      document.getElementById('txSubmitBtn').textContent = 'Save Entry';
       document.getElementById('txDate').value = dateOverride || state.selectedDate || todayStr();
       document.getElementById('txFromAccount').value = 'union';
       document.getElementById('txToAccount').value = 'cash';
       setTxModalType(initialType);
+      toggleModal('txModal', true);
+      if (window.lucide) lucide.createIcons();
+    };
+
+    // Open Transaction Modal pre-filled to edit an existing transaction
+    window.editTx = (id) => {
+      const tx = state.data.transactions.find(t => t.id === id);
+      if (!tx) return;
+      state.editingTxId = id;
+      document.getElementById('txForm').reset();
+      document.getElementById('txModalTitle').textContent = 'Edit Entry';
+      document.getElementById('txSubmitBtn').textContent = 'Update Entry';
+      setTxModalType(tx.type);
+
+      document.getElementById('txAmount').value = tx.amount;
+      document.getElementById('txDate').value = tx.date;
+      document.getElementById('txNote').value = tx.note || '';
+
+      if (tx.type === 'transfer') {
+        document.getElementById('txFromAccount').value = tx.accountId;
+        document.getElementById('txToAccount').value = tx.toAccountId;
+      } else {
+        document.getElementById('txAccount').value = tx.accountId;
+        document.getElementById('txCategory').value = tx.category;
+        renderTxCategoryButtons('');
+      }
+
       toggleModal('txModal', true);
       if (window.lucide) lucide.createIcons();
     };
@@ -988,11 +1231,70 @@
     };
 
     // =========================================================================
-    // 8. EVENT LISTENERS
+    // 8. BACKUP & UPLOAD JSON HANDLERS (IST Timestamped)
+    // =========================================================================
+    function downloadJSONBackup() {
+      const istDate = todayStr();
+      const exportedAtIST = new Date().toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        dateStyle: 'medium',
+        timeStyle: 'medium'
+      }) + ' IST';
+      const payload = JSON.stringify({
+        app: 'Aj Wallet',
+        timezone: 'Asia/Kolkata',
+        exportedAtIST,
+        data: state.data
+      }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Aj-Wallet-Backup-IST-${istDate}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Backup JSON saved (IST timestamp)');
+    }
+
+    function handleJSONRestore(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const incoming = parsed.data || parsed;
+          if (!incoming || !Array.isArray(incoming.transactions)) {
+            throw new Error('Invalid structure');
+          }
+          state.data = {
+            initialized: true,
+            initialBalances: {
+              union: Number(incoming.initialBalances?.union || 0),
+              kotak: Number(incoming.initialBalances?.kotak || 0),
+              sbi: Number(incoming.initialBalances?.sbi || 0),
+              cash: Number(incoming.initialBalances?.cash || 0),
+            },
+            transactions: incoming.transactions
+          };
+          saveData();
+          render();
+          showToast('Wallet backup restored!');
+        } catch (err) {
+          showToast('Invalid backup JSON file', 'error');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS & IST MIDNIGHT ROLLOVER
     // =========================================================================
     const initTheme = () => {
       const saved = localStorage.getItem(THEME_KEY);
-      document.documentElement.classList.toggle('dark', saved === 'dark');
+      // Default to dark mode to match Aj Habit OS unless user explicitly picked light
+      const isDark = saved ? saved === 'dark' : true;
+      document.documentElement.classList.toggle('dark', isDark);
     };
 
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
@@ -1016,6 +1318,16 @@
       render();
     });
 
+    // Jump to Today (IST)
+    document.getElementById('jumpTodayBtn').addEventListener('click', () => {
+      const t = getISTToday();
+      state.viewYear = t.getFullYear() > MAX_YEAR ? MAX_YEAR : t.getFullYear();
+      state.viewMonth = t.getFullYear() > MAX_YEAR ? MAX_MONTH : t.getMonth();
+      state.selectedDate = todayStr();
+      render();
+      showToast(`Jumped to ${state.selectedDate} (IST)`);
+    });
+
     document.getElementById('clearDayFilterBtn').addEventListener('click', () => {
       state.selectedDate = null;
       render();
@@ -1025,7 +1337,7 @@
     // Breakdown toggle
     document.getElementById('breakdownExpenseBtn').addEventListener('click', (e) => {
       state.breakdownType = 'expense';
-      e.target.className = 'px-2.5 py-1 rounded-lg bg-white dark:bg-neutral-800 text-red-600 dark:text-red-500 shadow-sm transition';
+      e.target.className = 'px-2.5 py-1 rounded-lg bg-white dark:bg-neutral-800 text-aj-red shadow-sm transition';
       document.getElementById('breakdownIncomeBtn').className = 'px-2.5 py-1 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition';
       renderBreakdown(getMonthTransactions());
     });
@@ -1035,6 +1347,12 @@
       document.getElementById('breakdownExpenseBtn').className = 'px-2.5 py-1 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition';
       renderBreakdown(getMonthTransactions());
     });
+
+    // Backup & Upload Listeners
+    document.getElementById('headerBackupBtn').addEventListener('click', downloadJSONBackup);
+    document.getElementById('footerBackupBtn').addEventListener('click', downloadJSONBackup);
+    document.getElementById('headerUploadInput').addEventListener('change', handleJSONRestore);
+    document.getElementById('footerUploadInput').addEventListener('change', handleJSONRestore);
 
     // Balances Modal
     document.getElementById('openBalanceBtn').addEventListener('click', openBalancesModal);
@@ -1067,12 +1385,52 @@
     document.getElementById('mobileAddBtn').addEventListener('click', () => openAddTxModal(null, 'expense'));
     document.getElementById('headerTransferBtn').addEventListener('click', () => openAddTxModal(null, 'transfer'));
     document.getElementById('mobileTransferBtn').addEventListener('click', () => openAddTxModal(null, 'transfer'));
-    document.getElementById('closeTxModalBtn').addEventListener('click', () => toggleModal('txModal', false));
-    document.getElementById('cancelTxModalBtn').addEventListener('click', () => toggleModal('txModal', false));
+    document.getElementById('qlTransferBtn').addEventListener('click', () => openAddTxModal(document.getElementById('qlDate').value || null, 'transfer'));
+    document.getElementById('closeTxModalBtn').addEventListener('click', () => { state.editingTxId = null; toggleModal('txModal', false); });
+    document.getElementById('cancelTxModalBtn').addEventListener('click', () => { state.editingTxId = null; toggleModal('txModal', false); });
     document.getElementById('typeExpenseTab').addEventListener('click', () => setTxModalType('expense'));
     document.getElementById('typeIncomeTab').addEventListener('click', () => setTxModalType('income'));
     document.getElementById('typeTransferTab').addEventListener('click', () => setTxModalType('transfer'));
     document.getElementById('txCategorySearch').addEventListener('input', (e) => renderTxCategoryButtons(e.target.value));
+
+    // Quick Log Box Handlers
+    document.getElementById('qlType').addEventListener('change', () => {
+      document.getElementById('qlCategorySearch').value = '';
+      updateQuickLogCategories('');
+    });
+    document.getElementById('qlCategorySearch').addEventListener('input', (e) => {
+      updateQuickLogCategories(e.target.value);
+    });
+    document.getElementById('quickLogForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const chosenDate = document.getElementById('qlDate').value;
+      if (chosenDate > MAX_DATE_STR) {
+        showToast('Calendar ends on Dec 31, 2027', 'error');
+        return;
+      }
+      const type = document.getElementById('qlType').value;
+      const amount = parseFloat(document.getElementById('qlAmount').value);
+      const accountId = document.getElementById('qlAccount').value;
+      const category = document.getElementById('qlCategory').value;
+      const note = (document.getElementById('qlNote').value || '').trim();
+
+      state.data.transactions.push({
+        id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        type,
+        amount,
+        date: chosenDate,
+        time: getISTTimeStr(),
+        createdAt: Date.now(),
+        accountId,
+        category,
+        note,
+      });
+      saveData();
+      document.getElementById('qlAmount').value = '';
+      document.getElementById('qlNote').value = '';
+      render();
+      showToast(`${type === 'income' ? 'Income' : 'Expense'} logged!`);
+    });
 
     document.getElementById('txForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1091,37 +1449,58 @@
           return;
         }
         errEl.classList.add('hidden');
-        state.data.transactions.push({
-          id: `tr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        const existingTr = state.editingTxId ? state.data.transactions.find(t => t.id === state.editingTxId) : null;
+        const trPayload = {
+          id: state.editingTxId || `tr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           type: 'transfer',
           amount: parseFloat(document.getElementById('txAmount').value),
           date: chosenDate,
+          time: existingTr?.time || getISTTimeStr(),
+          createdAt: existingTr?.createdAt || Date.now(),
           accountId: from,
           toAccountId: to,
           category: 'Account Transfer',
           note: document.getElementById('txNote').value.trim() || `Transfer to ${ACCOUNT_MAP[to].short}`,
-        });
+        };
+        if (state.editingTxId) {
+          const idx = state.data.transactions.findIndex(t => t.id === state.editingTxId);
+          if (idx !== -1) state.data.transactions[idx] = trPayload;
+        } else {
+          state.data.transactions.push(trPayload);
+        }
+        const wasEdit = Boolean(state.editingTxId);
+        state.editingTxId = null;
         saveData();
         toggleModal('txModal', false);
         render();
-        showToast('Transfer completed!');
+        showToast(wasEdit ? 'Transfer updated!' : 'Transfer completed!');
         return;
       }
 
+      const existingTx = state.editingTxId ? state.data.transactions.find(t => t.id === state.editingTxId) : null;
       const tx = {
-        id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        id: state.editingTxId || `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         type: state.txModalType,
         amount: parseFloat(document.getElementById('txAmount').value),
         date: chosenDate,
+        time: existingTx?.time || getISTTimeStr(),
+        createdAt: existingTx?.createdAt || Date.now(),
         accountId: document.getElementById('txAccount').value,
         category: document.getElementById('txCategory').value,
         note: document.getElementById('txNote').value.trim(),
       };
-      state.data.transactions.push(tx);
+      if (state.editingTxId) {
+        const idx = state.data.transactions.findIndex(t => t.id === state.editingTxId);
+        if (idx !== -1) state.data.transactions[idx] = tx;
+      } else {
+        state.data.transactions.push(tx);
+      }
+      const wasEdit = Boolean(state.editingTxId);
+      state.editingTxId = null;
       saveData();
       toggleModal('txModal', false);
       render();
-      showToast(`${tx.type === 'income' ? 'Income' : 'Expense'} saved!`);
+      showToast(wasEdit ? 'Entry updated!' : `${tx.type === 'income' ? 'Income' : 'Expense'} saved!`);
     });
 
     // Reset Modal
@@ -1171,15 +1550,16 @@
       if (window.lucide) lucide.createIcons();
     });
 
-    // CSV Export
+    // CSV Export (IST date filename)
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
       if (state.data.transactions.length === 0) {
         showToast('No transactions to export', 'error');
         return;
       }
-      const header = ['Date', 'Type', 'Account', 'To Account', 'Category', 'Amount (INR)', 'Note'];
+      const header = ['Date', 'Time (IST)', 'Type', 'Account', 'To Account', 'Category', 'Amount (INR)', 'Note'];
       const rows = state.data.transactions.map(t => [
         t.date,
+        t.time || '',
         t.type,
         `"${ACCOUNT_MAP[t.accountId]?.name || t.accountId}"`,
         t.toAccountId ? `"${ACCOUNT_MAP[t.toAccountId]?.name || t.toAccountId}"` : '',
@@ -1192,17 +1572,41 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `aj-wallet-${todayStr()}.csv`;
+      a.download = `Aj-Wallet-IST-${todayStr()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('CSV exported!');
     });
+
+    // Register Service Worker for PWABuilder & Offline Support
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
 
     // Boot
     initTheme();
     populateSelects();
     loadData();
     render();
+    updateISTClock();
+    setInterval(updateISTClock, 1000);
+
+    // Automatically refresh at 12:00 AM IST if left open overnight
+    setInterval(() => {
+      const nowIST = getISTToday();
+      const nowKey = toDateStr(nowIST.getFullYear(), nowIST.getMonth(), nowIST.getDate());
+      if (nowKey !== lastISTKey) {
+        lastISTKey = nowKey;
+        TODAY_IST = nowIST;
+        const qlDateEl = document.getElementById('qlDate');
+        if (qlDateEl) qlDateEl.value = todayStr();
+        render();
+        showToast('New day in IST — Calendar & Streak updated');
+      }
+    }, 30000);
+
     if (!state.data.initialized) {
       openBalancesModal();
     }
